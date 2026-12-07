@@ -329,7 +329,7 @@ water.forEach(([x,z,r])=>{for(let i=0;i<6;i++){const a=rnd()*6.283,px=x+Math.cos
  add(new T.DodecahedronGeometry(.18+rnd()*.22,0),0x9aa0a0,px,.06,pz).scale.y=.6}});
 ISL.forEach(I=>{
  for(let i=0;i<Math.round(I.R*7);i++){const a=rnd()*6.283,[x,z]=rimPt(I,a,1-.05/I.R);if(inWater(x,z,.6)||bridgeAt(x,z,.4))continue;const h=.5+rnd()*2.4;
-  add(cone(.2+rnd()*.35,h,5),I.vine[i%3],x,-h/2,z).rotation.x=Math.PI}
+  add(cone(.2+rnd()*.35,h,5),I.vine[i%3],x,-h/2-.04,z).rotation.x=Math.PI}
  const fa=falls.filter(f=>f[0]===I).map(f=>f[1]);
  for(let i=0;i<Math.round(I.R*4);i++){const k=2+i%3,a=rnd()*6.283,r=I.edge(a)*I.rings[k][0]*.95;if(fa.some(f=>Math.abs(Math.atan2(Math.sin(a-f),Math.cos(a-f)))<.3))continue;
   add(new T.DodecahedronGeometry((.5+rnd()*1.1)*I.R/20+.15,0),i%2?0x9aa0a0:0x7d7f86,I.x+Math.cos(a)*r,I.rings[k][1],I.z+Math.sin(a)*r).scale.y=1.4}});
@@ -1151,6 +1151,7 @@ addEventListener('resize',resize);resize();
 const look=new T.Vector3(),goal=new T.Vector3(),want=new T.Vector3();
 let last=performance.now(),walk=0,first=true,lift=0,curIsland=FOREST,skyCss='';
 const skyNow=[new T.Color(FOREST.sky[0]),new T.Color(FOREST.sky[1])],skyTo=[new T.Color(),new T.Color()],SUN=new T.Vector3(-25,40,18);scene.add(sun.target);
+const LF=SUN.clone().negate().normalize(),LR=new T.Vector3().crossVectors(LF,new T.Vector3(0,1,0)).normalize(),LU=new T.Vector3().crossVectors(LR,LF),shP=new T.Vector3();
 /* 眨眼、嘴型、揮手 */
 function animate(t,dt){
  if(t>blinkAt+.18)blinkAt=t+2+Math.random()*3;
@@ -1222,8 +1223,10 @@ function frame(now){
  want.set(Math.sin(yaw)*Math.cos(p),Math.sin(p),Math.cos(yaw)*Math.cos(p)).multiplyScalar(dist).add(look);
  if(first)camera.position.copy(want);else camera.position.lerp(want,1-Math.exp(-dt*8));
  first=false;camera.lookAt(look);
- sun.target.position.copy(look);sun.position.copy(look).add(SUN);
  const sb=overview&&!quest?62:26;if(sun.shadow.camera.right!==sb){Object.assign(sun.shadow.camera,{left:-sb,right:sb,top:sb,bottom:-sb});sun.shadow.camera.updateProjectionMatrix()}
+ /* 影子對齊陰影貼圖的格子,鏡頭移動時島邊不會一閃一閃 */
+ {const px=2*sb/sun.shadow.mapSize.x,r=look.dot(LR),u=look.dot(LU);shP.copy(look).addScaledVector(LR,Math.round(r/px)*px-r).addScaledVector(LU,Math.round(u/px)*px-u);
+  sun.target.position.copy(shP);sun.position.copy(shP).add(SUN)}
  renderer.render(scene,camera);requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 })();
