@@ -443,7 +443,8 @@ water.forEach(([x,z,r])=>{for(let i=0;i<6;i++){const a=rnd()*6.283,px=x+Math.cos
  add(new T.DodecahedronGeometry(.18+rnd()*.22,0),0x9aa0a0,px,.06,pz).scale.y=.6}});
 ISL.forEach(I=>{
  for(let i=0;i<Math.round(I.R*7);i++){const a=rnd()*6.283,[x,z]=rimPt(I,a,1-.05/I.R);if(inWater(x,z,.6)||bridgeAt(x,z,.4))continue;const h=.5+rnd()*2.4;
-  add(cone(.2+rnd()*.35,h,5),I.vine[i%3],x,-h/2-.04,z).rotation.x=Math.PI}
+  /* 藤蔓頂端的平面要低於島面一點,太接近會和島面搶顯示,出現條紋格子 */
+  add(cone(.2+rnd()*.35,h,5),I.vine[i%3],x,-h/2-.18,z).rotation.x=Math.PI}
  const fa=falls.filter(f=>f[0]===I).map(f=>f[1]);
  for(let i=0;i<Math.round(I.R*4);i++){const k=2+i%3,a=rnd()*6.283,r=I.edge(a)*I.rings[k][0]*.95;if(fa.some(f=>Math.abs(Math.atan2(Math.sin(a-f),Math.cos(a-f)))<.3))continue;
   add(new T.DodecahedronGeometry((.5+rnd()*1.1)*I.R/20+.15,0),i%2?0x9aa0a0:0x7d7f86,I.x+Math.cos(a)*r,I.rings[k][1],I.z+Math.sin(a)*r).scale.y=1.4}});
@@ -976,7 +977,7 @@ market(q){const[sx,sz]=MK.stall,lv=engLv,maxN=lv==='starter'?5:lv==='basic'?8:10
  const bl=card('🧺 0',{w:384,h:128,scale:1.5,size:60});bl.position.y=1.2;basket.add(bl);hit(basket,.6,.3);basket.userData={basket:true};qput(basket,true);
  const bdraw=()=>bl.draw(`🧺 ${q.inB.length} 給狐狸`);bdraw();
  q.hud=()=>`第 ${Math.min(q.round+1,q.total)} / ${q.total} 題 · ⭐ ${q.score}`;
- q.say=()=>q.line&&say(q.line);
+ q.say=()=>q.line&&say(q.line,'fox');
  const empty=()=>{q.inB.forEach(f=>{scene.remove(f);dispose(f);q.items=q.items.filter(x=>x!==f)});q.inB=[];bdraw()};
  function round(){clearRound();q.inB=[];bdraw();if(q.round>=q.total)return endQuest(true);
   const k=kinds[Math.random()*kinds.length|0];let n=1+(Math.random()*maxN|0);if(q.last&&q.last[1]===n)n=n%maxN+1;
@@ -989,16 +990,16 @@ market(q){const[sx,sz]=MK.stall,lv=engLv,maxN=lv==='starter'?5:lv==='basic'?8:10
  q.pick=o=>{const u=o.userData;if(q.busy)return;const[k,n]=q.want;
   if(u.basket){const c=q.inB.length;
    if(!c){setQ('籃子是空的!先點水果箱,把水果放進去');return}
-   if(c===n){q.busy=true;if(!q.miss)q.score++;q.round++;beep(true);hud();say(['Here you are!',fruitN(k,n)]);
+   if(c===n){q.busy=true;if(!q.miss)q.score++;q.round++;beep(true);hud();say('Here you are!',heroKey);qlater(()=>say('Thank you!','fox'),1300);
     setQ(`✅ ${fruitN(k,n)} = ${NUMZ[n]}個${FRUIT[k][0]}${q.miss?'':' ⭐'}`);
     const to=new T.Vector3(MK.fox[0],1.2,MK.fox[1]);q.inB.forEach((f,i)=>{const from=f.position.clone();qlater(()=>tween(.6,p=>{f.position.lerpVectors(from,to,p);f.position.y+=Math.sin(p*Math.PI)*1.2},()=>f.visible=false),i*70)});
     qlater(()=>{if(fox)fox.hi=1.2;firework(MK.fox[0],3.5,MK.fox[1])},700);
     qlater(()=>{q.busy=false;round()},2700)}
    else{q.miss=true;beep(false);
-    if(c<n){say('More, please!');setQ(lv==='adv'?'還不夠喔!More, please! 再聽一次':`還不夠喔!More, please! 狐狸要 ${NUMW[n]}`);qlater(q.say,1400)}
-    else{say('Too many!');setQ('太多了!Too many! 籃子清空,重新數一次');q.busy=true;qlater(()=>{empty();q.busy=false;q.say()},1400)}}
+    if(c<n){say('More, please!','fox');setQ(lv==='adv'?'還不夠喔!More, please! 再聽一次':`還不夠喔!More, please! 狐狸要 ${NUMW[n]}`);qlater(q.say,1400)}
+    else{say('Too many!','fox');setQ('太多了!Too many! 籃子清空,重新數一次');q.busy=true;qlater(()=>{empty();q.busy=false;q.say()},1400)}}
    return}
-  if(u.k!==k){q.miss=true;u.shake=.5;beep(false);say(['No, thank you.',`I want ${FRUIT[k][2]}.`]);setQ(`不是${FRUIT[u.k][0]} ${u.k} 喔!狐狸要的是別的水果,再聽一次`);return}
+  if(u.k!==k){q.miss=true;u.shake=.5;beep(false);say(['No, thank you.',`I want ${FRUIT[k][2]}.`],'fox');setQ(`不是${FRUIT[u.k][0]} ${u.k} 喔!狐狸要的是別的水果,再聽一次`);return}
   if(q.inB.length>=10){setQ('籃子滿了!點 🧺 交給狐狸');return}
   const i=q.inB.length,f=qput(makeFruit(k,.75)),from=o.localToWorld(new T.Vector3(0,.4,0)),a=i*2.4,r=i?.17:0,to=basket.position.clone().add(new T.Vector3(Math.cos(a)*r,.12+(i/5|0)*.13,Math.sin(a)*r));
   f.position.copy(from);q.inB.push(f);tween(.35,p=>{f.position.lerpVectors(from,to,p);f.position.y+=Math.sin(p*Math.PI)*.7});
