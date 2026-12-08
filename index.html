@@ -551,12 +551,20 @@ function artFace(src,f){const mk=()=>{const t=new T.CanvasTexture(document.creat
     x.fillStyle=f.mc||'#5b1d1d';x.fill();x.clip();if(f.tg!==0){x.fillStyle='#ff8d9e';x.beginPath();x.ellipse(cx,cy+h*.95,w*.32,h*.5,0,0,7);x.fill()}x.restore();
     x.strokeStyle=f.ml||'#3a1410';x.lineWidth=Math.max(1.5,w*.05);x.stroke()}
    tv[k].needsUpdate=true}};im.src=src;return tv}
+/* 走路:把圖片切成身體和兩條腿,腿可以前後擺動 */
+const LEGS={"panda":{"front":[0.163,0.246,0.467,0.754],"q":[0.163,0.229,0.483,0.768],"side":[0.163,0.352,0.539,0.73],"back":[0.163,0.246,0.467,0.754]},"fox":{"front":[0.167,0.277,0.47,0.731],"q":[0.167,0.179,0.354,0.536],"side":[0.167,0.227,0.321,0.414],"back":[0.167,0.27,0.464,0.734]},"rabbit":{"front":[0.142,0.255,0.463,0.745],"q":[0.142,0.199,0.478,0.751],"side":[0.142,0.281,0.462,0.643],"back":[0.142,0.248,0.465,0.752]},"owl":{"front":[0.115,0.185,0.431,0.817],"q":[0.115,0.19,0.477,0.724],"side":[0.115,0.416,0.593,0.774],"back":[0.115,0.228,0.43,0.777]},"bear":{"front":[0.183,0.24,0.47,0.763],"q":[0.183,0.166,0.465,0.749],"side":[0.183,0.317,0.517,0.722],"back":[0.183,0.241,0.489,0.771]}};
+function quads(list,w,h){const P=[],U=[];list.forEach(([x0,x1,y0,y1,ox,oy])=>{const a=[[x0,y0],[x1,y0],[x1,y1],[x0,y0],[x1,y1],[x0,y1]];a.forEach(([x,y])=>{P.push((x-.5)*w-ox,y*h-oy,0);U.push(x,y)})});
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.computeVertexNormals();return g}
+function legGeo(k,v,w,h){const d=LEGS[k]&&LEGS[k][v];if(!d)return{body:quads([[0,1,0,1,0,0]],w,h)};const[hy,a,m,b]=d,o=.05,hp=hy*h;
+ const pv=(x0,x1)=>[((x0+x1)/2-.5)*w,hp];const pl=pv(a,m),pr=pv(m,b);
+ return{body:quads([[0,1,hy,1,0,0],[0,a,0,hy,0,0],[b,1,0,hy,0,0]],w,h),l:quads([[a,m,0,hy+o,pl[0],hp]],w,h),r:quads([[m,b,0,hy+o,pr[0],hp]],w,h),pl,pr}}
 function standee(k){const V=ARTV[k],h=ARTH[k],mv={};
- for(const v in V){const[w0,h0,src,dir,f]=V[v];mv[v]={tv:artFace(src,f),w:h*w0/h0,dir}}
- const w=mv.front.w,g=new T.Group(),geo=new T.PlaneGeometry(1,h);geo.translate(0,h/2,0);
- const card=new T.Mesh(geo,new T.MeshBasicMaterial({map:mv.front.tv.n,transparent:true,alphaTest:.15,side:T.DoubleSide}));g.add(card);
+ for(const v in V){const[w0,h0,src,dir,f]=V[v];mv[v]={tv:artFace(src,f),w:h*w0/h0,dir};mv[v].geo=legGeo(k,v,mv[v].w,h)}
+ const w=mv.front.w,g=new T.Group();
+ const card=new T.Mesh(mv.front.geo.body,new T.MeshBasicMaterial({map:mv.front.tv.n,transparent:true,alphaTest:.15,side:T.DoubleSide}));g.add(card);
  const sh=new T.Mesh(new T.CircleGeometry(w*.38,24),new T.MeshBasicMaterial({color:0x1a2a10,transparent:true,opacity:.25,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=.04;sh.scale.y=.6;g.add(sh);
- card.userData={mv,k,bk:performance.now()/1000+1+Math.random()*3,ph:Math.random()*6};card.scale.x=w;
+ card.userData={mv,k,bk:performance.now()/1000+1+Math.random()*3,ph:Math.random()*6};
+ if(LEGS[k]){card.userData.legs=[0,1].map(()=>{const m=new T.Mesh(mv.front.geo.l,card.material);card.add(m);return m});card.userData.wa=0;card.userData.wp=0}
  standees.push(card);return{g,card,sh,w,h}}
 const TALK={},HOST={picnic:'bear',snowman:'snowman'};
 /* 小熊老師 */
@@ -1148,12 +1156,13 @@ function tickGrowth(t,dt){bgmTick(dt);{const I=islandAt(hero.position.x,hero.pos
  const turn=(o,goal,k)=>{let d=goal-o.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));o.rotation.y+=d*Math.min(1,k)},hp=hero.position;
  animals.forEach(a=>{if(!a.g.visible)return;const p=a.g.position,cd=a.c.card;a.hi=Math.max(0,a.hi-dt);const hd=Math.hypot(hp.x-p.x,hp.z-p.z);
   if(a.still){p.y=a.hi>0?Math.abs(Math.sin(a.hi*9))*.3:0;cd.rotation.z=Math.sin(t*1.2)*.03;turn(a.g,quest?0:hd<7?Math.atan2(hp.x-p.x,hp.z-p.z):Math.sin(t*.3)*.7,dt*2);return}
+  if(cd.userData.legs)cd.userData.wa=Math.max(0,cd.userData.wa-dt*4);
   if(a.wait>0){a.wait-=dt;p.y=a.hi>0?Math.abs(Math.sin(a.hi*9))*.45:0;cd.rotation.z*=.9;if(hd<5||a.hi>0)turn(a.g,Math.atan2(hp.x-p.x,hp.z-p.z),dt*4);
    if(a.wait<=0)for(let k=0;k<10;k++){const r=Math.random()*a.rad,an=Math.random()*6.283,x=a.cx+Math.cos(an)*r,z=a.cz+Math.sin(an)*r;if(aOK(a,x,z)){a.tx=x;a.tz=z;break}}}
   else{const dx=a.tx-p.x,dz=a.tz-p.z,d=Math.hypot(dx,dz);
    if(d<.1){a.wait=1.5+Math.random()*3;p.y=0}
    else{const st=Math.min(d,(a.kind==='owl'?.9:1.5)*dt),nx=p.x+dx/d*st,nz=p.z+dz/d*st;if(aOK(a,nx,nz)||!aOK(a,p.x,p.z)&&walkable(nx,nz)){p.x=nx;p.z=nz}else a.wait=1;
-    const hop=a.kind==='frog'||a.kind==='rabbit';a.ph+=dt*(hop?7:10);p.y=Math.abs(Math.sin(a.ph))*(hop?.35:.08);cd.rotation.z=hop?0:Math.sin(a.ph)*.08;turn(a.g,Math.atan2(dx,dz),dt*6)}}});
+    const hop=a.kind==='frog';a.ph+=dt*(hop?7:a.kind==='owl'?9:8);p.y=Math.abs(Math.sin(a.ph))*(hop?.35:.03);cd.rotation.z=hop?0:Math.sin(a.ph)*.035;if(cd.userData.legs){cd.userData.wp=a.ph;cd.userData.wa=Math.min(1,cd.userData.wa+dt*8)}turn(a.g,Math.atan2(dx,dz),dt*6)}}});
  /* 小熊:看著主角、左右張望,主角走近會開心跳一下 */
  {const u=bear.userData,dx=hp.x-bear.position.x,dz=hp.z-bear.position.z,d=Math.hypot(dx,dz);
   if(u.jump==null){turn(bear,quest?0:d<7?Math.atan2(dx,dz):Math.sin(t*.35)*.9,dt*2.5);
@@ -1166,7 +1175,9 @@ function tickGrowth(t,dt){bgmTick(dt);{const I=islandAt(hero.position.x,hero.pos
   const vk=a<.39?'front':a<1.18?'q':a<2.36?'side':'back',v=mv[vk],flip=v.dir&&v.dir!==(rel>0?'L':'R');
   if(now>U.bk+.14)U.bk=now+1.8+Math.random()*3.5;
   const key=(now>U.bk?'b':'')+(TALK[U.k]>now&&Math.sin(now*17)+Math.sin(now*11.3)>-.2?'m':''),tex=v.tv[key]||v.tv[key.replace('b','')]||v.tv.n;
-  if(c.material.map!==tex){c.material.map=tex;c.material.needsUpdate=true}c.scale.x=v.w*(flip?-1:1);c.scale.y=1+Math.sin(t*2.2+U.ph)*.018;
+  if(c.material.map!==tex){c.material.map=tex;c.material.needsUpdate=true}c.scale.x=flip?-1:1;if(c.geometry!==v.geo.body){c.geometry=v.geo.body;if(U.legs){U.legs[0].geometry=v.geo.l;U.legs[1].geometry=v.geo.r;U.legs[0].position.set(v.geo.pl[0],v.geo.pl[1],-.004);U.legs[1].position.set(v.geo.pr[0],v.geo.pr[1],-.004)}}
+  if(U.legs){const A=U.wa,sw=Math.sin(U.wp),sd=vk==='side'?1:vk==='q'?.6:0,lift=1-sd;
+   U.legs.forEach((m,i)=>{const s=i?-sw:sw;m.rotation.z=s*.42*A*sd;m.position.y=v.geo.pl[1]+Math.max(0,s)*.09*A*lift*ARTH[U.k]/2})}c.scale.y=1+Math.sin(t*2.2+U.ph)*.018;
   if(U.k==='snowman'){snowman.rotation.y=c.rotation.y;snowman.visible=vk==='front'}})}
 const sdP=new T.Vector3();
 
