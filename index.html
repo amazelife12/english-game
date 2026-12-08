@@ -600,14 +600,14 @@ function applyFit(){drawShirt('#'+new T.Color(hexOf(fit.shirt)).getHexString());
 function wear(k){heroKey=LOOKS[k]?k:'boy';who=LOOKS[heroKey];girl=heroKey==='girl';fit=loadFit(heroKey);applyFit();faceKey='';setFace(1,1);showScore();try{localStorage.setItem('hero',heroKey)}catch(e){}}
 function showScore(){$('score').textContent=`${EL().icon} ${who.name} · Lv.${level} ☀️ ${SAVE.sun}${level<4?' / '+LEVELS[level][0]:''} · 💎 ${gems}`}
 /* 自動走路的路線:繞過水池和大東西,不會直接走到水面上 */
-function route(a,b){const free=(x,z)=>walkable(x,z)&&!inWater(x,z,.45)&&!solid.some(([sx,sz,r,l])=>(!l||l<=level)&&r>=.3&&Math.hypot(x-sx,z-sz)<r+.3),
+function route(a,b){const free=(x,z)=>{const e=Math.min(Math.hypot(x-a[0],z-a[1]),Math.hypot(x-b[0],z-b[1]))<1.2;return(e?islandAt(x,z,.6)&&!inWater(x,z,.15):walkable(x,z)&&!inWater(x,z,.45))&&!solid.some(([sx,sz,r,l])=>(!l||l<=level)&&r>=.3&&Math.hypot(x-sx,z-sz)<r+.3)},
  seg=(p,q)=>{const d=Math.hypot(q[0]-p[0],q[1]-p[1]),n=Math.ceil(d/.2);for(let i=1;i<=n;i++){const t=i/n;if(!free(p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t))return false}return true},
  L=(...P)=>P.slice(1).reduce((s,q,i)=>s+Math.hypot(q[0]-P[i][0],q[1]-P[i][1]),0);
  if(seg(a,b))return[b];const C=[];
  [...water,...solid.filter(([,,r])=>r>=.3)].forEach(([cx,cz,r])=>{if(Math.hypot(cx-a[0],cz-a[1])+Math.hypot(cx-b[0],cz-b[1])>L(a,b)+2*r+3)return;
-  for(let k=0;k<20;k++){const g=k/20*6.283;for(const m of[.8,1.4]){const p=[cx+Math.cos(g)*(r+m),cz+Math.sin(g)*(r+m)];if(free(p[0],p[1]))C.push(p)}}});
+  for(let k=0;k<20;k++){const g=k/20*6.283;for(const m of[.6,1,1.5,2.2]){const p=[cx+Math.cos(g)*(r+m),cz+Math.sin(g)*(r+m)];if(free(p[0],p[1]))C.push(p)}}});
  let best=null,bl=1e9;C.forEach(w=>{const l=L(a,w,b);if(l<bl&&seg(a,w)&&seg(w,b)){best=[w,b];bl=l}});if(best)return best;
- C.forEach(w=>{if(L(a,w)>=bl||!seg(a,w))return;C.forEach(v=>{const l=L(a,w,v,b);if(l<bl&&seg(w,v)&&seg(v,b)){best=[w,v,b];bl=l}})});return best||[b]}
+ C.forEach(w=>{if(L(a,w)>=bl||!seg(a,w))return;C.forEach(v=>{const l=L(a,w,v,b);if(l<bl&&seg(w,v)&&seg(v,b)){best=[w,v,b];bl=l}})});if(best)return best;return C.length?(C.sort((p,q)=>L(a,p,b)-L(a,q,b)),[C[0],b]):[b]}
 const routeLen=(a,P)=>P.reduce((s,q,i)=>s+Math.hypot(q[0]-(i?P[i-1][0]:a[0]),q[1]-(i?P[i-1][1]:a[1])),0);
 function walkable(x,z){
  const B=bridgeAt(x,z);if(B&&B.fixed)return true;
@@ -851,12 +851,12 @@ swim(q){const[sx,sz]=SPOT.swim,cx=33.3,cz=9.9;q.hud=()=>`🛟 ${q.score} / ${q.t
  const vc=camera.clone(),C=q.cam,dd=C.dist*Math.max(1,.9/camera.aspect);vc.position.set(cx+Math.sin(C.yaw)*Math.cos(C.pitch)*dd,.4+Math.sin(C.pitch)*dd,cz+Math.cos(C.yaw)*Math.cos(C.pitch)*dd);vc.lookAt(C.target);vc.updateMatrixWorld();
  const onScreen=(x,z)=>{const v=new T.Vector3(x,.2,z).project(vc);return Math.abs(v.x)<.72&&v.y>-.55&&v.y<.35};
  const pts=[];for(let k=0;k<1500&&pts.length<3;k++){const a=Math.random()*6.283,r=1.6+Math.random()*3.6,x=cx+Math.cos(a)*r,z=cz+Math.sin(a)*r;
-  if(walkable(x,z)&&!inWater(x,z,.5)&&onScreen(x,z)&&!solid.some(([a2,b2,r2])=>Math.hypot(x-a2,z-b2)<r2+1)&&Math.hypot(x-sx,z-sz)>1.6&&pts.every(([a2,b2])=>Math.hypot(x-a2,z-b2)>1.8))pts.push([x,z])}
+  if(walkable(x,z)&&!inWater(x,z,1)&&onScreen(x,z)&&!solid.some(([a2,b2,r2])=>Math.hypot(x-a2,z-b2)<r2+1)&&Math.hypot(x-sx,z-sz)>1.6&&pts.every(([a2,b2])=>Math.hypot(x-a2,z-b2)>1.8))pts.push([x,z])}
  shuffle(COLORS.filter(c=>!['white','black','brown'].includes(c[0]))).slice(0,pts.length).forEach((c,i)=>{const r=new T.Mesh(new T.TorusGeometry(.4,.14,10,24),lam(hexOf(c[0])));
   r.rotation.x=Math.PI/2;r.position.set(pts[i][0],.15,pts[i][1]);hit(r,.5);r.userData={c:c[0],ph:i};q.targets.push(qput(r))});
  q.total=q.targets.length;hud();setQ('點泳圈,走過去撿起來! Pick up the rings!');
  q.pick=r=>{if(auto)return;const u=r.userData;q.targets=q.targets.filter(x=>x!==r);const h=hero.position,dir=Math.atan2(h.x-r.position.x,h.z-r.position.z);
-  let end=null;for(let k=0;k<12&&!end;k++){const g=dir+(k%2?1:-1)*Math.ceil(k/2)*.5,e=[r.position.x+Math.sin(g)*.75,r.position.z+Math.cos(g)*.75];if(walkable(e[0],e[1])&&!inWater(e[0],e[1],.45))end=e}
+  let end=null;for(let k=0;k<48&&!end;k++){const g=dir+(k%2?1:-1)*Math.ceil(k%16/2)*.4,rr=[.75,1,1.3][k/16|0],e=[r.position.x+Math.sin(g)*rr,r.position.z+Math.cos(g)*rr];if(walkable(e[0],e[1])&&!inWater(e[0],e[1],.45))end=e}
   end=end||[r.position.x+Math.sin(dir)*.75,r.position.z+Math.cos(dir)*.75];auto=route([h.x,h.z],end);const d=routeLen([h.x,h.z],auto);
   qlater(()=>{hero.rotation.y=Math.atan2(r.position.x-hero.position.x,r.position.z-hero.position.z);until.wave=performance.now()/1000+1.4;u.ph=null;const s0=r.position.clone();
    tween(.7,p=>{const hp=hero.position;r.position.set(mixv(s0.x,hp.x,p),.15+Math.sin(p*Math.PI)*.9+p*1.1,mixv(s0.z,hp.z,p));r.rotation.y+=.25;r.scale.setScalar(1-p*.6)},()=>r.visible=false);
