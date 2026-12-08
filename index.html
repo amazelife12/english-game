@@ -66,10 +66,11 @@ canvas{position:fixed;inset:0;display:block;touch-action:none}
 #dsay{min-height:22px;margin:4px 0 2px;font-weight:700;font-size:17px}
 @media(orientation:landscape) and (max-height:520px){#dress{left:auto;top:0;align-items:center;width:min(440px,55%);padding:56px max(8px,env(safe-area-inset-right,0px)) 8px 0}#dtabs,#dstyles{flex-wrap:wrap}#dhead b span{display:none}}
 #swap{top:calc(env(safe-area-inset-top,0px) + 62px);right:max(16px,env(safe-area-inset-right,0px));cursor:pointer;font-size:13px}
-.picking #stick,.picking #acts,.picking #view,.picking #go,.picking #hint,.picking #swap,.questing #swap,.picking #shopbtn,.questing #shopbtn,
+.picking #stick,.picking #acts,.picking #view,.picking #go,.picking #hint,.picking #swap,.questing #swap,.picking #shopbtn,.picking #music,.questing #shopbtn,
 .placing #acts,.placing #view,.placing #go,.placing #hint,.placing #swap,.placing #shopbtn,
 .questing #stick,.questing #acts,.questing #view,.questing #go,.questing #hint{display:none!important}
 #shopbtn{top:calc(env(safe-area-inset-top,0px) + 112px);right:max(16px,env(safe-area-inset-right,0px));cursor:pointer;font-size:13px}
+#music{top:calc(env(safe-area-inset-top,0px) + 162px);right:max(16px,env(safe-area-inset-right,0px));cursor:pointer;font-size:13px}
 #shop{position:fixed;inset:0;z-index:40;background:#12303a99;display:flex;align-items:center;justify-content:center;padding:16px}
 #sbox{background:var(--paper);border-radius:20px;box-shadow:0 4px 0 #0003;width:min(560px,100%);padding:14px;text-align:center}
 #shead{font-size:20px;margin-bottom:10px}#shead span{font-size:16px;color:#4a6a70}#sgems{display:block;margin-top:2px}
@@ -96,6 +97,7 @@ canvas{position:fixed;inset:0;display:block;touch-action:none}
 <div id="quest" class="chip" hidden><div id="qtop"><span id="qtitle"></span><span id="qprog"></span></div><div id="qtext" role="status"></div><div id="qbtns"><button id="qsay" type="button">🔊 再聽一次</button><button id="qquit" type="button">離開遊戲</button></div></div>
 <button id="swap" class="chip" type="button">換角色</button>
 <button id="shopbtn" class="chip" type="button">🛍️ 商店</button>
+<button id="music" class="chip" type="button" aria-pressed="true">🔊 音樂</button>
 <div id="shop" role="dialog" aria-modal="true" aria-labelledby="shopT" hidden><div id="sbox"><div id="shead"><b id="shopT">🛍️ 島嶼商店 <span lang="en">Shop</span></b><span id="sgems"></span></div><div id="slist"></div><p id="smsg" role="status"></p><div id="sbtns"><button type="button" id="sdress">👗 換裝 Dress up</button><button type="button" id="sclose">關閉 Close</button></div></div></div>
 <div id="place" class="chip" hidden><div id="ptext" role="status"></div><div id="pbtns"><button type="button" id="pput">✔ 放這裡 Put it here</button><button type="button" id="pturn">↻ 轉一轉 Turn</button><button type="button" id="pputaway">收起來</button><button type="button" id="pcancel">取消</button></div></div>
 <div id="pick" role="dialog" aria-modal="true" aria-labelledby="pickT"><h2 id="pickT">選擇你的角色</h2><div id="lvPick" role="group" aria-label="英語程度"><span>英語程度</span><button type="button" data-l="starter">🌱 入門 Starter</button><button type="button" data-l="basic">🌿 初級 Basic</button><button type="button" data-l="adv">🌳 進階 Advanced</button></div><p id="lvNote"></p><div id="pickRow">
@@ -657,7 +659,7 @@ const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(
 /* 發音:先找錄好的聲音檔 audio/[角色/]檔名.mp3,沒有才用裝置的語音 */
 const AUD={},slug=t=>t.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'');let voiceId=0,voiceEl=null;
 function tts(t,next,id){try{const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.85;if(next)u.onend=()=>{if(id===voiceId)next()};speechSynthesis.speak(u)}catch(e){}}
-function say(t,who=''){const tk=ARTV[who]?who:quest&&HOST[quest.s.game];if(tk)TALK[tk]=performance.now()/1000+.5+[].concat(t).join(' ').length*.065;voiceId++;try{speechSynthesis.cancel()}catch(e){}if(voiceEl){voiceEl.pause();voiceEl=null}playSeq([].concat(t),who,voiceId)}
+function say(t,who=''){duckUntil=Math.max(duckUntil,performance.now()/1000+.6+[].concat(t).join(' ').length*.07);const tk=ARTV[who]?who:quest&&HOST[quest.s.game];if(tk)TALK[tk]=performance.now()/1000+.5+[].concat(t).join(' ').length*.065;voiceId++;try{speechSynthesis.cancel()}catch(e){}if(voiceEl){voiceEl.pause();voiceEl=null}playSeq([].concat(t),who,voiceId)}
 function playSeq(parts,who,id){if(!parts.length||id!==voiceId)return;const[t,...rest]=parts,next=rest.length?()=>playSeq(rest,who,id):null,url=`audio/${who?who+'/':''}${slug(t)}.mp3`;
  if(AUD[url]===false)return tts(t,next,id);
  const a=new Audio(url);voiceEl=a;let gone=false;const fail=keep=>{if(gone)return;gone=true;if(!keep)AUD[url]=false;if(id===voiceId)tts(t,next,id)};
@@ -711,7 +713,7 @@ function endQuest(finished){const q=quest;if(!q)return;clearRound();q.objs.forEa
  quest=null;near=null;document.body.classList.remove('questing');$('quest').hidden=true;try{speechSynthesis.cancel()}catch(e){}
  showMarks();
  if(finished)reward(q.s,q.score,q.total)}
-function reward(s,score,max){const perfect=score===max?'滿分!':'';
+function reward(s,score,max){const perfect=score===max?'滿分!':'';if(s.chore||score/max>=.5)bgmWin();
  if(s.chore){gems+=2;coolMap[s.game]=Date.now();persist();try{localStorage.setItem('chores',JSON.stringify(coolMap))}catch(e){}
   showScore();until.wave=performance.now()/1000+3;hero.rotation.y=yaw;firework(hero.position.x,4,hero.position.z);
   bubble(`${s.msg} ${s.zh}!+2 💎(30 分鐘後可以再做)`,5);setTimeout(()=>say(s.msg,heroKey),300);return}
@@ -958,7 +960,7 @@ function applyLevel(anim){woodBridge.fixed=level>=2;
  animals.forEach(a=>a.g.visible=level>=a.lv)}
 function showMarks(){ALL.forEach(s=>{const ok=level>=s.lv;s.ring.visible=ok;s.label.visible=ok&&!quest&&!dressing;s.gems.forEach(g=>g.visible=ok&&!s.done)})}
 function addSun(n){const before=level;SAVE.sun+=n;persist();const nl=levelOf(SAVE.sun);showScore();if(nl>before)setTimeout(()=>levelUp(nl),1800)}
-function levelUp(nl){level=nl;applyLevel(true);showScore();say('Level up!');
+function levelUp(nl){level=nl;bgmWin();applyLevel(true);showScore();say('Level up!');
  for(let i=0;i<6;i++)setTimeout(()=>firework(hero.position.x+Math.random()*8-4,5+Math.random()*3,hero.position.z+Math.random()*8-4),i*350);
  const an=animals.filter(x=>x.lv===nl).map(a=>` ${ANI[a.kind][1]} ${ANI[a.kind][0]} ${a.kind}`).join('、'),an2=an?an+' 搬來了!':'';
  bubble(`🎉 小島升級到 Lv.${nl} ${LEVELS[nl-1][1]}!${LV_NEWS[nl]||''}${an2}`,9);
@@ -1082,7 +1084,7 @@ $('shopbtn').onclick=openShop;$('sclose').onclick=closeShop;$('sdress').onclick=
 level=levelOf(SAVE.sun);if(SAVE.rainbow)rainbow.fixed=true;
 stations.forEach(s=>{if(SAVE.done[s.game]){s.done=true;s.label.draw('✓ '+s.name);s.ring.material.color.set(0x8fd06a)}});
 applyLevel(false);
-function tickGrowth(t,dt){
+function tickGrowth(t,dt){bgmTick(dt);
  for(let i=gro.length-1;i>=0;i--){const a=gro[i];a.t+=dt;const p=Math.min(1,a.t/a.dur);a.fn(p);if(p>=1){gro.splice(i,1);if(a.done)a.done()}}
  decos.forEach(d=>d.g.userData.anim&&d.g.userData.anim(t));if(placing&&placing.g.userData.anim)placing.g.userData.anim(t);
  if(balloon.visible){balloon.rotation.y=t*.15;if(!gro.length)balloon.position.y=balloon.userData.oy+Math.sin(t*.7)*.6}
@@ -1166,6 +1168,25 @@ function animate(t,dt){
  a.rotation.z=.5+lift*(1.9+Math.sin(t*11)*.35);
  if(!walk)a.rotation.x=-lift*.35;
  a.position.z=lift*.12;a.scale.y=1+lift*.15}
+/* 背景音樂:三座島各一首校歌改編;講英文時自動變小聲,玩遊戲時更小聲 */
+const BGM={forest:'music/bgm_forest.mp3',beach:'music/bgm_beach.mp3',peak:'music/bgm_snow.mp3'},bg={};
+let musicOn=true;try{musicOn=localStorage.getItem('bgm-off')!=='1'}catch(e){}
+let actx=null,bgmOn=false,bgmCur='forest',duckUntil=0,winEl=null;
+function bgmStart(){if(actx&&actx.state==='suspended')actx.resume();if(bgmOn)return;bgmOn=true;
+ const web=/^https?:/.test(location.protocol);if(web){try{actx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){actx=null}}
+ for(const k in BGM){const a=new Audio(BGM[k]);a.loop=true;a.preload='auto';const o={a,v:0,g:null};
+  if(actx){try{const src=actx.createMediaElementSource(a);o.g=actx.createGain();o.g.gain.value=0;src.connect(o.g).connect(actx.destination)}catch(e){o.g=null}}
+  if(!o.g)a.volume=0;bg[k]=o}
+ winEl=new Audio('music/win.mp3');if(actx){try{const s=actx.createMediaElementSource(winEl),g=actx.createGain();g.gain.value=.6;s.connect(g).connect(actx.destination)}catch(e){}}else winEl.volume=.6}
+function bgmTick(dt){if(!bgmOn)return;const I=islandAt(hero.position.x,hero.position.z);if(I)bgmCur=I.key;
+ const now=performance.now()/1000,base=!musicOn?0:quest?.1:.35,duck=now<duckUntil?.22:1;
+ for(const k in bg){const o=bg[k],goal=k===bgmCur?base*duck:0;o.v+=(goal-o.v)*Math.min(1,dt*(goal<o.v?5:1.2));if(Math.abs(o.v-goal)<.002)o.v=goal;
+  if(o.g)o.g.gain.value=o.v;else o.a.volume=Math.max(0,Math.min(1,o.v));
+  if(goal>0&&o.a.paused)o.a.play().catch(()=>{});else if(goal===0&&o.v===0&&!o.a.paused)o.a.pause()}}
+function bgmWin(){if(!musicOn||!winEl)return;duckUntil=performance.now()/1000+4.5;try{winEl.currentTime=0;winEl.play().catch(()=>{})}catch(e){}}
+function musicUI(){const b=$('music');b.textContent=musicOn?'🔊 音樂':'🔇 音樂';b.setAttribute('aria-pressed',musicOn)}musicUI();
+$('music').onclick=()=>{musicOn=!musicOn;try{localStorage.setItem('bgm-off',musicOn?'0':'1')}catch(e){}musicUI();bgmStart()};
+addEventListener('pointerdown',bgmStart);addEventListener('keydown',bgmStart);
 function frame(now){
  const dt=Math.min((now-last)/1000,.05),t=now/1000;last=now;
  steer();if(keys.KeyQ)yaw+=1.6*dt;if(keys.KeyE)yaw-=1.6*dt;
