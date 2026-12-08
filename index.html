@@ -1278,7 +1278,7 @@ const ACTS={
  mushroom:hutAct('🍄','我住進蘑菇屋','I go into the mushroom house.'),
  fountain:{at:[0,0,2],dur:4.2,say:['I play with the water!','我在玩水!'],run(a,t){faceD(a,Math.PI);armsUp(1);const p=LP(a,0,0,1.75);setH(p,Math.abs(Math.sin(t*5))*.45);
   if(t>(a.st.s||0)){a.st.s=t+.35;splashFx(LP(a,0,.5,.5),8,1.1,1.1)}}},
- mailbox:{at:[0,0,1.2],dur:4.6,say:['You have a letter!','你有一封信!'],run(a,t){faceD(a,Math.PI);
+ mailbox:{who:'',at:[0,0,1.2],dur:4.6,say:['You have a letter!','你有一封信!'],run(a,t){faceD(a,Math.PI);
   if(!a.st.l&&t>.3){const m=new T.Mesh(box(.32,.22,.02),lam(0xffffff));m.add(new T.Mesh(box(.1,.08,.025),lam(0xe0282a)));scene.add(m);a.st.l=m}
   if(a.st.l){const p=Math.min(1,(t-.3)/.8),s0=LP(a,0,1.16,.35),h=hero.position;a.st.l.position.set(mixv(s0.x,h.x,p),mixv(s0.y,h.y+1.6,p)+Math.sin(p*Math.PI)*.4,mixv(s0.z,h.z,p));a.st.l.rotation.y=hero.rotation.y}
   if(t>1.1)arms[1].rotation.x=-1.4;if(t>1.6&&!a.st.r){a.st.r=1;const L=LETTERS[Math.random()*LETTERS.length|0];bubble(`💌 ${L[0]} ${L[1]}`,3.2);say(L[0])}},
@@ -1313,7 +1313,7 @@ function useDeco(d){if(act||quest||placing||picking||auto||fxBusy)return;const A
   if(cd<r&&tt>0&&tt<1){const nx=cd>.01?cx/cd:-uz/L,nz=cd>.01?cz/cd:ux/L;path=[[d.x+nx*(r+.7),d.z+nz*(r+.7)],[ap.x,ap.z]]}}
  auto=path;$('dmove').hidden=false}
 function actTick(t,dt){if(!act)return;const a=act;if(a.t<0){if(auto)return;a.t=0;
-  const sy=typeof a.A.say==='function'?a.A.say(a):a.A.say;if(a.A.start)a.A.start(a);bubble(`${DECO[a.d.k][2]} ${sy[0]} ${sy[1]}`,3.5);say(sy[0])}
+  const sy=typeof a.A.say==='function'?a.A.say(a):a.A.say;if(a.A.start)a.A.start(a);bubble(`${DECO[a.d.k][2]} ${sy[0]} ${sy[1]}`,3.5);say(sy[0],a.A.who===''?'':heroKey)}
  a.t+=dt;a.dt=dt;if(a.t>=a.A.dur){endAct();return}a.A.run(a,a.t,dt)}
 function endAct(){if(!act)return;const a=act;act=null;if(a.t>=0&&a.A.end)a.A.end(a);hero.visible=true;hero.scale.setScalar(1);hero.rotation.x=0;head.rotation.x=0;arms[0].rotation.z=-.5;
  let o=a.A.out?LP(a,...a.A.out):a.ap;if(!walkable(o.x,o.z))o=a.ap;hero.position.set(o.x,0,o.z);hero.rotation.y=Math.atan2(o.x-a.d.x,o.z-a.d.z);
