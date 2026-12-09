@@ -605,9 +605,19 @@ const tuft=sh=>{sh.moveTo(0,.13);sh.quadraticCurveTo(.12,.09,.23,.02);sh.lineTo(
  part(cone(.04,.2,10),0xa87a45,k*.055,.63,0,head).rotation.z=-k*.45;
 });
 part(ball(1),0x6b4326,0,-.15,HZ*.955,head,.05,.034,.035);
-/* 運動上衣 */
-const shirt=document.createElement('canvas');shirt.width=512;shirt.height=256;
+/* 上衣:孩子穿運動服;爸爸穿敞開的夾克+黃色 Polo 衫;媽媽穿洋裝+芥末黃針織外套 */
+const shirt=document.createElement('canvas');shirt.width=512;shirt.height=256;let TOP='sport';
 function drawShirt(base){const g=shirt.getContext('2d');g.fillStyle=base;g.fillRect(0,0,512,256);
+ if(TOP==='jacket'){g.fillStyle='#f2c94c';g.beginPath();g.moveTo(206,0);g.lineTo(306,0);g.lineTo(300,256);g.lineTo(212,256);g.closePath();g.fill();
+  g.fillStyle='#e0b43a';[[-1],[1]].forEach(([k])=>{g.beginPath();g.moveTo(256,4);g.lineTo(256+k*52,0);g.lineTo(256+k*40,40);g.closePath();g.fill()});
+  g.fillStyle='#d8c9a0';[70,112].forEach(y=>{g.beginPath();g.arc(256,y,6,0,7);g.fill()});
+  g.strokeStyle='#b8bcc4';g.lineWidth=5;[206,306].forEach(x=>{g.beginPath();g.moveTo(x,0);g.lineTo(x+(x<256?6:-6),256);g.stroke()});
+  g.fillStyle='rgba(0,0,0,.18)';g.fillRect(0,228,206,28);g.fillRect(306,228,206,28);
+  g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=4;[-1,1].forEach(k=>{g.beginPath();g.moveTo(256+k*95,150);g.lineTo(256+k*110,190);g.stroke()});return}
+ if(TOP==='cardigan'){g.fillStyle='#d9a53a';g.fillRect(0,0,190,256);g.fillRect(322,0,190,256);
+  g.strokeStyle='rgba(120,80,20,.35)';g.lineWidth=3;for(let x=8;x<512;x+=16){if(x>190&&x<322)continue;for(let y=6;y<256;y+=14){g.beginPath();g.moveTo(x-5,y);g.lineTo(x,y+6);g.lineTo(x+5,y);g.stroke()}}
+  g.fillStyle='#ffffff';[-1,1].forEach(k=>{g.beginPath();g.ellipse(256+k*26,10,30,20,0,0,7);g.fill()});
+  g.fillStyle='#c0506a';[60,96].forEach(y=>{g.beginPath();g.arc(256,y,5,0,7);g.fill()});return}
  const vee=(c,w,y)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(166,y-100);g.lineTo(256,y);g.lineTo(346,y-100);g.stroke()};
  vee('#ffd92e',44,106);vee('#ffffff',15,142);
  g.strokeStyle='#c9d3dc';g.lineWidth=6;g.beginPath();g.moveTo(256,148);g.lineTo(256,256);g.stroke();
@@ -620,14 +630,16 @@ const shorts=part(tube(.45,.44,.24),pantsMat,0,.69,0,hero,1,1,.82);
 const skirt=part(new T.CylinderGeometry(.44,.62,.36,32,1,true),pantsMat,0,.62,0,hero,1,1,.86);skirt.visible=false;
 [-1,1].forEach(k=>{const st=part(box(.035,.34,.02),WHITE,k*.53,0,.0,skirt);st.rotation.z=k*.46});
 /* 手臂 */
+const SPORT=[],cardiMat=lam(0xd9a53a);
 const arms=[-1,1].map(s=>{const p=new T.Group();p.position.set(s*.38,1.28,0);p.rotation.z=s*.5;hero.add(p);
- part(tube(.13,.16,.28),shirtMat,0,-.12,0,p);
- [-.04,.04].forEach((d,i)=>part(box(.02,.28,.045),i?WHITE:YELLOW,s*.148,-.12,d,p));
+ p.up=part(tube(.13,.16,.28),shirtMat,0,-.12,0,p);
+ [-.04,.04].forEach((d,i)=>SPORT.push(part(box(.02,.28,.045),i?WHITE:YELLOW,s*.148,-.12,d,p)));
+ /* 爸媽的長袖 */p.sleeve=part(tube(.125,.112,.3),shirtMat,0,-.37,0,p);p.sleeve.visible=false;
  part(tube(.11,.095,.3),FUR,0,-.37,0,p);part(ball(.13),FUR,0,-.56,0,p);return p});
 /* 腿、襪子、紅鞋 */
 const legs=[-1,1].map(s=>{const p=new T.Group();p.position.set(s*.22,.72,0);hero.add(p);
  part(tube(.19,.17,.26),pantsMat,0,-.1,0,p);
- [-.035,.035].forEach((d,i)=>part(box(.025,.26,.04),i?WHITE:YELLOW,s*.18,-.1,d,p));
+ [-.035,.035].forEach((d,i)=>SPORT.push(part(box(.025,.26,.04),i?WHITE:YELLOW,s*.18,-.1,d,p)));
  part(tube(.12,.115,.22),FUR,0,-.3,0,p);part(tube(.14,.135,.17),WHITE,0,-.46,0,p);
  part(ball(1),shoeMat,0,-.58,.07,p,.18,.135,.27);part(tube(1,1,.05),soleMat,0,-.695,.07,p,.175,1,.265);
  [.13,.2].forEach(z=>part(box(.16,.025,.035),WHITE,0,-.45-(z-.13)*.45,z,p));
@@ -638,6 +650,9 @@ const apron=new T.Group();hero.add(apron);apron.visible=false;
  const sk=new T.Mesh(new T.CylinderGeometry(.455,.632,.33,24,1,true,-.75,1.5),am);sk.position.set(0,.615,0);sk.scale.z=.86;apron.add(sk);
  const bib=new T.Mesh(new T.CylinderGeometry(.43,.485,.3,20,1,true,-.42,.84),am);bib.position.set(0,.93,0);bib.scale.z=.88;apron.add(bib);
  const band=new T.Mesh(new T.TorusGeometry(.44,.025,6,32),am);band.rotation.x=Math.PI/2;band.position.y=.79;band.scale.y=.86;apron.add(band)}
+const belt=new T.Group();hero.add(belt);belt.visible=false;
+{const bm=lam(0x6b4326);const b=new T.Mesh(new T.CylinderGeometry(.465,.465,.07,32,1,true),bm);b.position.y=.715;b.scale.z=.84;belt.add(b);
+ const k=new T.Mesh(box(.1,.08,.03),lam(0xc9b27a));k.position.set(0,.715,.4);belt.add(k)}
 let HS=1;
 /* 披風 */
 const capeGeo=new T.PlaneGeometry(1,1,12,6);capeGeo.translate(0,-.5,0);
@@ -692,12 +707,12 @@ const bearC=standee('bear');bear.add(bearC.g);
 
 /* 兩位主角:楠波萬(哥哥,藍)與梓愛你(妹妹,粉紅) */
 const LOOKS={boy:{name:'楠波萬',cloth:0x1d74d6,shirt:'#1d74d6',face:'boy',greet:"Hi! Let's go!"},girl:{name:'梓愛你',cloth:0xf07ab0,shirt:'#f49ac1',face:'girl',greet:'Hi! Nice to meet you!'},
- dad:{name:'楠不倒',cloth:0x2f6fb3,shirt:'#2f6fb3',face:'boy',mark:'#e8b830',whisk:1,scale:1.12,greet:"Hi! Let's go!"},
- mom:{name:'梓想你',cloth:0xf07ab0,shirt:'#f49ac1',face:'girl',heart:'#f07ab0',whisk:1,scale:1.1,apron:1,greet:'Hi! Nice to meet you!'}};
+ dad:{name:'楠不倒',cloth:0x2f6fb3,shirt:'#2f6fb3',face:'boy',mark:'#e8b830',top:'jacket',scale:1.12,greet:"Hi! Let's go!"},
+ mom:{name:'梓想你',cloth:0xf07ab0,shirt:'#f49ac1',face:'girl',top:'cardigan',scale:1.1,apron:1,greet:'Hi! Nice to meet you!'}};
 let spin=0,spinTo=0,who=LOOKS.boy,picking=true,dressing=false,crystals=0,heroDip=0;
 /* 顏色與服裝的英文 */
 const COLORS=[['red','紅色',0xe0282a],['orange','橘色',0xff8c2e],['yellow','黃色',0xffd92e],['green','綠色',0x3fae4a],['blue','藍色',0x1d74d6],
- ['purple','紫色',0x8e5cc8],['pink','粉紅色',0xf07ab0],['brown','咖啡色',0x8a5a32],['black','黑色',0x2b2b33],['white','白色',0xf4f4f4]];
+ ['purple','紫色',0x8e5cc8],['pink','粉紅色',0xf07ab0],['brown','咖啡色',0x8a5a32],['navy','深藍色',0x2c3e66],['khaki','卡其色',0xb39d6c],['black','黑色',0x2b2b33],['white','白色',0xf4f4f4]];
 const SPECIAL=[['sky blue','天藍色',0x7fd3ff],['silver','銀色',0xc9d0d6],['gold','金色',0xe8b830]];
 const CM=Object.fromEntries([...COLORS,...SPECIAL].map(c=>[c[0],c]));
 const PRICE={crown:10,gold:8,wig:6,silver:6,'sky blue':4},locked=k=>!!PRICE[k]&&!SAVE.unlock.includes(k);
@@ -707,7 +722,7 @@ const phrase=(c,item)=>PLURAL.has(item)?`${c} ${item}`:`${/^[aeiou]/.test(c)?'an
 const phraseZh=(c,item)=>`${CM[c][1]}的${ITEM[item]}`;
 const DEF={boy:{shirt:'blue',bottom:'blue',style:'shorts',shoes:'red',cape:'yellow',acc:'none',accColor:'red',hair:'none',hairColor:'brown'},
  girl:{shirt:'pink',bottom:'pink',style:'skirt',shoes:'red',cape:'yellow',acc:'bow',accColor:'pink',hair:'none',hairColor:'brown'},
- dad:{shirt:'blue',bottom:'brown',style:'pants',shoes:'brown',cape:'yellow',acc:'glasses',accColor:'brown',hair:'none',hairColor:'brown'},
+ dad:{shirt:'navy',bottom:'khaki',style:'pants',shoes:'brown',cape:'yellow',acc:'glasses',accColor:'brown',hair:'none',hairColor:'brown'},
  mom:{shirt:'pink',bottom:'pink',style:'skirt',shoes:'red',cape:'yellow',acc:'flower',accColor:'pink',hair:'none',hairColor:'brown'}};
 let heroKey='boy',fit={...DEF.boy},accObj=null,hairObj=null;
 /* 髮型獨立成一個分頁,可以和帽子、蝴蝶結、眼鏡、皇冠一起戴;舊版把假髮放在配件裡的,自動搬過來 */
@@ -716,9 +731,11 @@ function loadFit(k){let f;try{const all=JSON.parse(localStorage.getItem('outfits
 function saveFit(){try{const all=JSON.parse(localStorage.getItem('outfits')||'{}');all[heroKey]=fit;localStorage.setItem('outfits',JSON.stringify(all))}catch(e){}}
 const hexOf=c=>(CM[c]||CM.blue)[2];
 const setLam=(m,h)=>{m.color.setHex(h);m.emissive.setHex(h).multiplyScalar(.22)};
-function applyFit(){drawShirt('#'+new T.Color(hexOf(fit.shirt)).getHexString());shirtTex.needsUpdate=true;
+function applyFit(){TOP=who.top||'sport';drawShirt('#'+new T.Color(hexOf(fit.shirt)).getHexString());shirtTex.needsUpdate=true;
  setLam(shirtMat,hexOf(fit.shirt));setLam(pantsMat,hexOf(fit.bottom));setLam(shoeMat,hexOf(fit.shoes));setLam(soleMat,new T.Color(hexOf(fit.shoes)).multiplyScalar(.5).getHex());
  cape.material.color.setHex(hexOf(fit.cape));cape.material.emissive.setHex(hexOf(fit.cape)).multiplyScalar(.15);
+ const adult=!!who.top;SPORT.forEach(m=>m.visible=!adult);arms.forEach(a=>{a.sleeve.visible=adult;a.up.material=who.top==='cardigan'?cardiMat:shirtMat});
+ belt.visible=who.top==='jacket'&&fit.style!=='skirt';cape.visible=!adult;
  skirt.visible=fit.style==='skirt';shorts.visible=!skirt.visible;legs.forEach(l=>{l.pants.visible=l.cuff.visible=fit.style==='pants'});apron.visible=!!who.apron&&fit.style==='skirt';
  if(accObj){head.remove(accObj);dispose(accObj);accObj=null}
  if(hairObj){head.remove(hairObj);dispose(hairObj);hairObj=null}
@@ -1522,7 +1539,7 @@ function offer(k,doIt){const it=!CM[k]&&ITEM[k],nm=it?`${ITEM[k]} ${k}`:`${CM[k]
 function announce(){const it=itemOf(dtab);if(it==='none'){$('dsay').textContent=dtab==='hair'?'原本的髮型 my own hair':'不戴配件 no accessory';return}
  const c=fit[colorKey(dtab)],w=phrase(c,it);$('dsay').textContent=`${w} · ${phraseZh(c,it)}`;say(w)}
 function renderDress(){
- $('dtabs').innerHTML=TABS.map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${k===dtab}">${l}</button>`).join('');
+ $('dtabs').innerHTML=TABS.filter(([k])=>!(who.top&&k==='cape')).map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${k===dtab}">${l}</button>`).join('');
  const styles=dtab==='bottom'?['shorts','skirt','pants']:dtab==='acc'?['none','hat','bow','glasses','crown','flower']:dtab==='hair'?['none','wig']:[];
  $('dgems').textContent=`💎 ${gems}`;const lk=k=>locked(k)?` data-lock="1"`:'',lb=k=>locked(k)?` 🔒${PRICE[k]}💎`:'';
  $('dstyles').innerHTML=styles.map(x=>`<button type="button" data-s="${x}" aria-pressed="${itemOf(dtab)===x}"${lk(x)}>${ITEM[x]}${x==='none'?'':' '+x}${lb(x)}</button>`).join('');
