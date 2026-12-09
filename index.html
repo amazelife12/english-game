@@ -30,7 +30,9 @@ canvas{position:fixed;inset:0;display:block;touch-action:none}
 #quest{top:calc(env(safe-area-inset-top,0px) + 62px);left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 32px));text-align:center;padding:10px 14px}
 #qtop{display:flex;justify-content:space-between;gap:8px;font-size:14px}
 #qtext{font-size:17px;margin:4px 0 8px;min-height:24px}
-#qbtns{display:flex;justify-content:center;gap:10px}
+#qbtns{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+#qbtns button{white-space:nowrap}
+@media (max-width:480px){#qbtns{gap:6px}#qbtns button{padding:6px 9px}}
 #qbtns button{border:0;border-radius:10px;padding:6px 14px;font:inherit;font-weight:700;background:var(--gem);color:var(--ink);box-shadow:0 3px 0 #0003;cursor:pointer;touch-action:manipulation}
 #qbtns #qquit{background:#e2e9dd}
 #qbtns button:focus-visible{outline:3px solid var(--ink)}
@@ -45,6 +47,16 @@ canvas{position:fixed;inset:0;display:block;touch-action:none}
 #door button{border:0;border-radius:16px;background:#fff;color:var(--ink);font:inherit;padding:10px 12px;box-shadow:0 4px 0 #0003;cursor:pointer;touch-action:manipulation;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:150px;max-width:210px}
 #door button b{font-size:17px}#door button small{font-size:12px;color:#4a5a60}#door button i{font-style:normal;font-size:11px;color:#fff;background:#e0861c;border-radius:8px;padding:1px 7px}
 #door button.cur{outline:3px solid var(--gem)}
+#isle{position:fixed;inset:0;z-index:46;background:#12303ae6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;text-align:center;color:#fff}
+#isle h2{margin:0;font-size:22px;text-shadow:0 2px 0 #0006}#isle p{margin:0;font-size:14px;opacity:.9}
+#isle .row{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 8px 12px;width:100%;max-width:min(760px,96vw);scrollbar-width:none}
+#isle .row::-webkit-scrollbar{display:none}#isle .row button:first-child{margin-left:auto}#isle .row button:last-child{margin-right:auto}
+#isle .row button{flex:0 0 150px;scroll-snap-align:center;border:0;border-radius:16px;background:#fff;color:var(--ink);font:inherit;padding:12px 8px;box-shadow:0 4px 0 #0003;cursor:pointer;touch-action:manipulation;display:flex;flex-direction:column;align-items:center;gap:4px}
+#isle .row .ic{font-size:38px;line-height:1.1}#isle .row b{font-size:16px}#isle .row small{font-size:12px;color:#4a5a60}
+#isle .row i{font-style:normal;font-size:12px;border-radius:8px;padding:2px 8px;color:#fff}#isle .row i.easy{background:#4caf50}#isle .row i.hard{background:#e0861c}
+#isle .row button.sel{outline:4px solid var(--gem);transform:translateY(-4px)}#isle .row button[disabled]{opacity:.6;cursor:default}
+#isleok{border:0;border-radius:14px;padding:12px 22px;font:inherit;font-size:18px;font-weight:800;background:var(--gem);color:var(--ink);box-shadow:0 4px 0 #0003;cursor:pointer}#isleok[disabled]{opacity:.6}
+@media (max-height:520px){#isle h2{font-size:18px}#isle .row button{flex-basis:130px;padding:6px}#isle .row .ic{font-size:26px}}
 #door .row{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 6px 10px;width:100%;max-width:min(700px,94vw);scrollbar-width:none;-webkit-overflow-scrolling:touch}
 #door .row::-webkit-scrollbar{display:none}#door .row button:first-child{margin-left:auto}#door .row button:last-child{margin-right:auto}
 #door .row button{flex:0 0 112px;min-width:0;max-width:none;padding:8px 6px;scroll-snap-align:center;gap:2px}
@@ -128,7 +140,8 @@ canvas{position:fixed;inset:0;display:block;touch-action:none}
 <div id="hint" class="chip">👆 按住畫面,松鼠會往手指的方向走!點松鼠會跟你揮手!<br>走到發光圓圈玩英語遊戲,收集 ☀️ 讓小島長大;做小任務賺 💎 買裝飾!</div>
 <button id="go" class="chip big" type="button" hidden></button>
 <div id="bubble" class="chip big" role="status" hidden></div>
-<div id="quest" class="chip" hidden><div id="qtop"><span id="qtitle"></span><span id="qprog"></span></div><div id="qtext" role="status"></div><div id="qbtns"><button id="qsay" type="button">🔊 再聽一次</button><button id="qquit" type="button">離開遊戲</button></div></div>
+<div id="isle" hidden role="dialog" aria-label="選一座新的島嶼"><h2>🎉 升級了!下一座島要蓋哪一座?</h2><p>每一座島都能學不同的英文,選你最想去的!</p><div class="row"></div><button type="button" id="isleok" disabled>先點一座島</button></div>
+<div id="quest" class="chip" hidden><div id="qtop"><span id="qtitle"></span><span id="qprog"></span></div><div id="qtext" role="status"></div><div id="qbtns"><button id="qsay" type="button">🔊 再聽一次</button><span id="qextra" style="display:contents"></span><button id="qquit" type="button">離開遊戲</button></div></div>
 <button id="swap" class="chip" type="button">🏠 首頁</button>
 <button id="shopbtn" class="chip" type="button">🛍️ 商店</button>
 <div id="cam" role="group" aria-label="調整視角"><button type="button" data-a="l" aria-label="向左轉 Turn left">↺</button><button type="button" data-a="u" aria-label="從高處看">▲</button><button type="button" data-a="r" aria-label="向右轉 Turn right">↻</button><button type="button" data-a="i" aria-label="拉近">＋</button><button type="button" data-a="0" aria-label="回到角色後面">⟲</button><button type="button" data-a="o" aria-label="拉遠">－</button><span></span><button type="button" data-a="d" aria-label="從低處看">▼</button><span></span></div>
@@ -158,8 +171,13 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
 document.body.prepend(renderer.domElement);
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(45,1,.5,500);
 /* 養成:LV 不是 0 時,加進場景的東西要到那個等級才出現 */
-let LV=0,level=1;scene.add=function(...o){if(LV)o.forEach(x=>x.userData.lv=LV);return T.Scene.prototype.add.apply(this,o)};
-const LEVELS=[[0,'小樹苗'],[60,'陽光沙灘'],[180,'森林村'],[320,'奇幻樂園'],[480,'果園市集'],[660,'珊瑚礁島']],levelOf=v=>LEVELS.filter(l=>v>=l[0]).length;
+let LV=0,level=1;
+/* 島嶼由孩子自己選:原本 Lv.2/4/5/6 的島,改成看 SAVE.isles 有沒有選;Lv.3 森林村還是照等級 */
+const ISLV={2:'beach',4:'peak',5:'market',6:'coral'},ISLE_SLOTS=[2,4,5,6],EASY=['beach','market','peak'],HARD=['coral'],HARD_AFTER=3;
+function owned(k){return k==='forest'||!!(SAVE.isles&&SAVE.isles.includes(k))}
+function U(l){return !l||(ISLV[l]?owned(ISLV[l]):l<=level)}
+const pendingPicks=()=>ISLE_SLOTS.filter(l=>l<=level).length-(SAVE.isles||[]).length;scene.add=function(...o){if(LV)o.forEach(x=>x.userData.lv=LV);return T.Scene.prototype.add.apply(this,o)};
+const LEVELS=[[0,'小樹苗'],[60,'第一座新島'],[180,'森林村'],[320,'第二座新島'],[480,'第三座新島'],[660,'群島完成']],levelOf=v=>LEVELS.filter(l=>v>=l[0]).length;
 let SAVE={sun:0,gems:0,unlock:[],deco:[],done:{},rainbow:false};
 try{const v=JSON.parse(localStorage.getItem('island-save')||'null');if(v)SAVE={...SAVE,...v};else SAVE.gems=+localStorage.getItem('gems')||0}catch(e){}
 function persist(){SAVE.gems=gems;try{localStorage.setItem('island-save',JSON.stringify(SAVE))}catch(e){}}
@@ -256,7 +274,7 @@ solid.push([-5,-34.6,2]);
 /* 山頂寶箱:走近就會打開 */
 const chest={x:-8.5,z:-28.5,open:false,t:0};
 /* 賺寶石的小任務地點與雪人 */
-const SPOT={water:[6,-2.5],weed:[-6.5,8.5],swim:[30.4,12.4],snow:[-6,-24.5],snowman:[1.8,-24.8],pick:[-36.4,12.4]};
+const SPOT={water:[6,-2.5],weed:[-6.5,8.5],swim:[30.4,12.4],snow:[-6,-24.5],snowman:[1.8,-24.8],pick:[-36.4,12.4],pick2:[-33.4,15]};
 /* 果園市集島:水果攤、狐狸客人、任務點 */
 const MK={stall:[-31,8.2],fox:[-33.8,10.4],st:[-28.2,11.8]};
 /* 珊瑚礁島:海邊捉迷藏(in / on / under / next to)、潟湖餵魚 */
@@ -338,7 +356,7 @@ function link(I,J,open,rb){const dx=J.x-I.x,dz=J.z-I.z,D=Math.hypot(dx,dz),d={x:
  [-1,1].forEach(k=>{const[x,z]=B.at(len/2,k),r=add(box(.1,.1,len),rb?0xffffff:0x6f4a29,x,.85,z);r.rotation.y=B.ry;if(!open){r.visible=false;B.planks.push(r)}
   const m=Math.round(len/1.6);for(let i=0;i<=m;i++){const s=i*len/m,[px,pz]=B.at(s,k),p=add(box(.16,.9,.16),0x6f4a29,px,.45,pz);p.rotation.y=B.ry;hide(p,s+(i==0?.01:i==m?-.01:0))}});
  bridges.push(B);return B}
-LV=2;const woodBridge=link(FOREST,BEACH,true);LV=4;const rainbow=link(FOREST,PEAK,false,true);LV=5;const marketBridge=link(FOREST,MARKET,true);LV=6;const coralBridge=link(BEACH,CORAL,true);LV=0;rainbow.planks.forEach(p=>p.userData.gate=true);
+LV=2;const woodBridge=link(FOREST,BEACH,true);LV=4;const rainbow=link(FOREST,PEAK,false,true);LV=5;const marketBridge=link(FOREST,MARKET,true);LV=6;const coralBridge=link(FOREST,CORAL,true);LV=0;rainbow.planks.forEach(p=>p.userData.gate=true);
 const bridgeAt=(x,z,m=-.1)=>bridges.find(B=>{const v=x-B.A.x,w=z-B.A.z,s=v*B.d.x+w*B.d.z,o=v*B.n.x+w*B.n.z;return s>-.2-m&&s<B.len+.2+m&&Math.abs(o)<B.w/2+m});
 const onBridge=(x,z)=>!!bridgeAt(x,z);
 const ST=rainbow.at(-1.4);
@@ -351,7 +369,7 @@ for(const path of [[[2,12],[3,7],[6,3],[10,2.6],woodBridge.at(-.3)],[[3,7],[2,1]
 LV=5;for(const path of [[[2,1],[-4,2.6],[-9,2.2],marketBridge.at(-.3)],[marketBridge.at(marketBridge.len+.3),[-25.5,8.6],[MK.st[0]+.2,MK.st[1]-.6]]])
  for(let i=0;i<path.length-1;i++){const[a,b]=path[i],[c,d]=path[i+1],n=Math.ceil(Math.hypot(c-a,d-b)/.6);
   for(let j=0;j<n;j++){const x=a+(c-a)*j/n,z=b+(d-b)*j/n;onPath.push([x,z]);add(box(1.3,.07,.75),(j%2)?0xcdb183:0xbfa273,x,.04,z,scene,false).rotation.y=Math.atan2(c-a,d-b)}}LV=0;
-LV=6;for(const path of [[coralBridge.at(coralBridge.len+.3),[CO.st[0]-.2,CO.st[1]+.4]]])
+LV=6;for(const path of [[[.8,-5],[5.5,-7],coralBridge.at(-.3)],[coralBridge.at(coralBridge.len+.3),[CO.st[0]-.2,CO.st[1]+.4]]])
  for(let i=0;i<path.length-1;i++){const[a,b]=path[i],[c,d]=path[i+1],n=Math.ceil(Math.hypot(c-a,d-b)/.6);
   for(let j=0;j<n;j++){const x=a+(c-a)*j/n,z=b+(d-b)*j/n;onPath.push([x,z]);add(box(1.3,.07,.75),(j%2)?0xe8d6a8:0xdcc795,x,.04,z,scene,false).rotation.y=Math.atan2(c-a,d-b)}}LV=0;
 
@@ -384,7 +402,7 @@ const stallFruit=new T.Group();
  g.add(stallFruit);['apple','orange','banana','pear','strawberry'].forEach((k,i)=>{for(let j=0;j<4;j++){const f=makeFruit(k,.75);f.position.set(-1.8+i*.9+(j%2-.5)*.3,1,(j>1?-.15:.2));f.rotation.y=j*1.7;stallFruit.add(f)}});
  solid.push([x-1.6,z,.7],[x,z,.7],[x+1.6,z,.7])}
 /* 樹、石頭、花(遊戲場地留空) */
-const keep=[[-2,7,4.6],[ST[0],ST[1],2.5],[24.5,5,2.6],[chest.x,chest.z,2.4],[SM.x+.6,SM.z+1.4,3.6],[SPOT.water[0],SPOT.water[1],3.2],[SPOT.weed[0],SPOT.weed[1],2.6],[SPOT.swim[0],SPOT.swim[1],2],[SPOT.snow[0],SPOT.snow[1],2.6],[MK.stall[0],MK.stall[1]+.8,3.8],[MK.st[0],MK.st[1],2.6],[MK.fox[0],MK.fox[1],1.6],[SPOT.pick[0]+1,SPOT.pick[1]+.8,3.4],[SPOT.pick[0]+4.3,SPOT.pick[1]+1.8,2.2],[SPOT.pick[0]+6.6,SPOT.pick[1]+2.7,2],[CO.area[0]+.4,CO.area[1],5.6],[CO.st[0],CO.st[1],2.4],[CO.hero[0],CO.hero[1],1.4],[SPOT.feed[0]+.4,SPOT.feed[1]-3.7,2],[CO.area[0],CO.area[1]+6,3]];
+const keep=[[-2,7,4.6],[ST[0],ST[1],2.5],[24.5,5,2.6],[chest.x,chest.z,2.4],[SM.x+.6,SM.z+1.4,3.6],[SPOT.water[0],SPOT.water[1],3.2],[SPOT.weed[0],SPOT.weed[1],2.6],[SPOT.swim[0],SPOT.swim[1],2],[SPOT.snow[0],SPOT.snow[1],2.6],[MK.stall[0],MK.stall[1]+.8,3.8],[MK.st[0],MK.st[1],2.6],[MK.fox[0],MK.fox[1],1.6],[SPOT.pick[0]+1,SPOT.pick[1]+.8,3.4],[SPOT.pick2[0],SPOT.pick2[1],2.2],[-36.6,15.6,1.8],[-38,17.2,1.6],[-36.9,10.2,1.6],[MK.stall[0],MK.stall[1]+6,2.6],[MK.stall[0]-1.5,MK.stall[1]+8.5,2.2],[MK.stall[0]+1.5,MK.stall[1]+8.5,2.2],[CO.area[0]+.4,CO.area[1],5.6],[CO.st[0],CO.st[1],2.4],[CO.hero[0],CO.hero[1],1.4],[SPOT.feed[0]+.4,SPOT.feed[1]-3.7,2],[CO.area[0],CO.area[1]+6,3]];
 const clear=(x,z,m)=>islandAt(x,z,m+.3)&&!inWater(x,z,m)&&!bridgeAt(x,z,m+.8)&&!onPath.some(([a,b])=>Math.hypot(x-a,z-b)<m+.7)&&!solid.some(([a,b,r])=>Math.hypot(x-a,z-b)<r+m)&&!keep.some(([a,b,r])=>Math.hypot(x-a,z-b)<r+m);
 const spot=(I,lo,hi)=>{const a=rnd()*6.283,r=I.edge(a)*(lo+rnd()*(hi-lo));return[I.x+Math.cos(a)*r,I.z+Math.sin(a)*r]};
 /* 椰子葉:圓弧形的橢圓葉片,葉尖是圓的,往下微彎 */
@@ -409,7 +427,7 @@ function tree(x,z,s,kind){TREES.push([x,z,(kind==='palm'?.45:kind==='coco'?.4:ki
  solid.push([x,z,.4*s])}
 for(const[I,count,pick] of [[FOREST,58,()=>rnd()<.6?(rnd()<.18?'gold':'pine'):'round'],[BEACH,2,()=>'palm'],[PEAK,30,()=>rnd()<.85?'snow':'gold'],[MARKET,13,()=>rnd()<.75?'fruit':'round'],[CORAL,4,()=>'palm']])
  for(let i=0,n=0;n<count&&i<2000;i++){const[x,z]=spot(I,I===BEACH?.35:.4,I===BEACH?.65:.92);if(!clear(x,z,1))continue;n++;LV=I===FOREST&&n%2?3:0;tree(x,z,.65+rnd()*.7,pick());LV=0}
-tree(SPOT.pick[0],SPOT.pick[1],1.1,'round');
+tree(SPOT.pick[0],SPOT.pick[1],1.1,'round');tree(SPOT.pick2[0],SPOT.pick2[1],1.1,'round');
 for(let i=0;i<70;i++){const[x,z]=spot(MARKET,.1,.95);if(!clear(x,z,.2))continue;
  if(i%6==0)add(new T.DodecahedronGeometry(.18+rnd()*.2,0),0x9aa0a0,x,.12,z);
  else add(box(.14,.2,.14),i%2?0x5f9a35:[0xfff3a0,0xffffff,0xff9f5a][i%3],x,.1,z,scene,false)}
@@ -441,10 +459,12 @@ for(let i=0;i<90;i++){const[x,z]=spot(PEAK,.1,.95);if(!clear(x,z,.2))continue;
 /* 岸邊石、崖邊藤蔓(山島是冰柱)、懸崖岩塊 */
 water.forEach(([x,z,r])=>{for(let i=0;i<6;i++){const a=rnd()*6.283,px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r;if(inWater(px,pz,-.15)||onBridge(px,pz)||!islandAt(px,pz,1))continue;
  add(new T.DodecahedronGeometry(.18+rnd()*.22,0),0x9aa0a0,px,.06,pz).scale.y=.6}});
+const vineM={},vineMat=c=>vineM[c]||(vineM[c]=new T.MeshPhongMaterial({color:c,flatShading:true,shininess:4,side:T.DoubleSide}));
 ISL.forEach(I=>{
  for(let i=0;i<Math.round(I.R*7);i++){const a=rnd()*6.283,[x,z]=rimPt(I,a,1-.05/I.R);if(inWater(x,z,.6)||bridgeAt(x,z,.4))continue;const h=.5+rnd()*2.4;
-  /* 藤蔓頂端的平面要低於島面一點,太接近會和島面搶顯示,出現條紋格子 */
-  add(cone(.2+rnd()*.35,h,5),I.vine[i%3],x,-h/2-.18,z).rotation.x=Math.PI}
+  /* 藤蔓:沒有頂蓋的空心圓錐,稍微往島內縮,島邊就不會有平面和地面搶顯示而閃動 */
+  const r=.2+rnd()*.35,k=1-r*.45/Math.hypot(x-I.x,z-I.z),m=new T.Mesh(new T.ConeGeometry(r,h,5,1,true),vineMat(I.vine[i%3]));
+  m.position.set(I.x+(x-I.x)*k,-h/2-.01,I.z+(z-I.z)*k);m.rotation.x=Math.PI;m.castShadow=true;m.receiveShadow=true;scene.add(m)}
  const fa=falls.filter(f=>f[0]===I).map(f=>f[1]);
  for(let i=0;i<Math.round(I.R*4);i++){const k=2+i%3,a=rnd()*6.283,r=I.edge(a)*I.rings[k][0]*.95;if(fa.some(f=>Math.abs(Math.atan2(Math.sin(a-f),Math.cos(a-f)))<.3))continue;
   add(new T.DodecahedronGeometry((.5+rnd()*1.1)*I.R/20+.15,0),i%2?0x9aa0a0:0x7d7f86,I.x+Math.cos(a)*r,I.rings[k][1],I.z+Math.sin(a)*r).scale.y=1.4}});
@@ -495,7 +515,7 @@ const chores=[
  {game:'weed',name:'🌿 除草 weed',x:SPOT.weed[0]+2.2,z:SPOT.weed[1]+1.4,y:2.6,lv:1,msg:'I pull the weeds!',zh:'我把雜草拔光了'},
  {game:'swim',name:'🛟 撿泳圈 rings',x:SPOT.swim[0],z:SPOT.swim[1],y:2.6,lv:2,msg:'I pick up the rings!',zh:'我把泳圈撿好了'},
  {game:'snow',name:'❄️ 鏟雪 snow',x:SPOT.snow[0]+2,z:SPOT.snow[1]+1.4,y:2.6,lv:4,msg:'I shovel the snow!',zh:'我把雪鏟開了'},
- {game:'pick',name:'🍎 摘水果 pick',x:SPOT.pick[0]+2.4,z:SPOT.pick[1]+1.8,y:2.6,lv:5,msg:'I pick the fruit!',zh:'我把水果摘好了'},
+ {game:'pick',name:'🍎 摘水果 pick',x:-36.9,z:10.2,y:2.6,lv:5,msg:'I pick the fruit!',zh:'我把水果摘好了'},
  {game:'feed',name:'🐟 餵魚 feed',x:SPOT.feed[0]+.4,z:SPOT.feed[1]-3.7,y:2.6,lv:6,msg:'I feed the fish!',zh:'我餵好魚了'}];
 chores.forEach(s=>{s.chore=true;s.gems=[];
  const ring=new T.Mesh(new T.TorusGeometry(1,.1,8,40),new T.MeshBasicMaterial({color:0x7ee8fa}));ring.rotation.x=Math.PI/2;ring.position.set(s.x,.12,s.z);scene.add(ring);s.ring=ring;
@@ -678,7 +698,7 @@ function applyFit(){drawShirt('#'+new T.Color(hexOf(fit.shirt)).getHexString());
 function wear(k){heroKey=LOOKS[k]?k:'boy';who=LOOKS[heroKey];girl=heroKey==='girl';fit=loadFit(heroKey);applyFit();faceKey='';setFace(1,1);showScore();try{localStorage.setItem('hero',heroKey)}catch(e){}}
 function showScore(){$('score').textContent=`${EL().icon} ${who.name} · Lv.${level} ☀️ ${SAVE.sun}${level<LEVELS.length?' / '+LEVELS[level][0]:''} · 💎 ${gems}`}
 /* 自動走路的路線:繞過水池和大東西,不會直接走到水面上 */
-function route(a,b){const free=(x,z)=>{const e=Math.min(Math.hypot(x-a[0],z-a[1]),Math.hypot(x-b[0],z-b[1]))<1.2;return(e?islandAt(x,z,.6)&&!inWater(x,z,.15):walkable(x,z)&&!inWater(x,z,.45))&&!solid.some(([sx,sz,r,l])=>(!l||l<=level)&&r>=.3&&Math.hypot(x-sx,z-sz)<r+.3)},
+function route(a,b){const free=(x,z)=>{const e=Math.min(Math.hypot(x-a[0],z-a[1]),Math.hypot(x-b[0],z-b[1]))<1.2;return(e?islandAt(x,z,.6)&&!inWater(x,z,.15):walkable(x,z)&&!inWater(x,z,.45))&&!solid.some(([sx,sz,r,l])=>U(l)&&r>=.3&&Math.hypot(x-sx,z-sz)<r+.3)},
  seg=(p,q)=>{const d=Math.hypot(q[0]-p[0],q[1]-p[1]),n=Math.ceil(d/.2);for(let i=1;i<=n;i++){const t=i/n;if(!free(p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t))return false}return true},
  L=(...P)=>P.slice(1).reduce((s,q,i)=>s+Math.hypot(q[0]-P[i][0],q[1]-P[i][1]),0);
  if(seg(a,b))return[b];const C=[];
@@ -689,8 +709,8 @@ function route(a,b){const free=(x,z)=>{const e=Math.min(Math.hypot(x-a[0],z-a[1]
 const routeLen=(a,P)=>P.reduce((s,q,i)=>s+Math.hypot(q[0]-(i?P[i-1][0]:a[0]),q[1]-(i?P[i-1][1]:a[1])),0);
 function walkable(x,z){
  const B=bridgeAt(x,z);if(B&&B.fixed)return true;
- const I=islandAt(x,z,.6);if(!I||I.lv>level)return false;
- return !inWater(x,z,.2)&&!solid.some(([a,b,r,l])=>(!l||l<=level)&&Math.hypot(x-a,z-b)<r+.3)}
+ const I=islandAt(x,z,.6);if(!I||!U(I.lv))return false;
+ return !inWater(x,z,.2)&&!solid.some(([a,b,r,l])=>U(l)&&Math.hypot(x-a,z-b)<r+.3)}
 
 /* 操控 */
 const keys={},joy={x:0,y:0,id:null};
@@ -839,13 +859,13 @@ function pickAt(x,y){ndc.set(x/innerWidth*2-1,-y/innerHeight*2+1);ray.setFromCam
  if(!quest.targets.length)return;
  for(const h of ray.intersectObjects(quest.targets,true)){let o=h.object;while(o&&!quest.targets.includes(o))o=o.parent;if(o){quest.pick(o);return}}}
 
-function startQuest(s){if(quest||auto||placing||act||s.lv>level)return;
+function startQuest(s){if(quest||auto||placing||act||!U(s.lv))return;
  for(const k in keys)keys[k]=0;joy.id=null;joy.x=joy.y=0;knob.style.transform='';
  quest={id:++qid,s,round:0,score:0,total:5,items:[],objs:[],targets:[],update(){},pick(){},say(){}};
  overview=false;label();document.body.classList.add('questing');$('quest').hidden=false;$('qtitle').textContent=s.name;$('bubble').hidden=true;
  ALL.forEach(x=>{x.label.visible=false;x.gems.forEach(g=>g.visible=false)});
  GAMES[s.game](quest);yaw=quest.cam.yaw;pitch=quest.cam.pitch;zoom=1;$('qsay').focus()}
-function endQuest(finished){const q=quest;if(!q)return;clearRound();q.objs.forEach(o=>{scene.remove(o);dispose(o)});if(q.cleanup)q.cleanup();anims.length=0;
+function endQuest(finished){const q=quest;if(!q)return;setTimeout(()=>{if(!quest&&!picking&&$('isle').hidden&&pendingPicks()>0)openIslePick()},3500);clearRound();q.objs.forEach(o=>{scene.remove(o);dispose(o)});if(q.cleanup)q.cleanup();anims.length=0;
  quest=null;near=null;document.body.classList.remove('questing');$('quest').hidden=true;try{speechSynthesis.cancel()}catch(e){}
  showMarks();
  if(finished)reward(q.s,q.score,q.total)}
@@ -962,65 +982,81 @@ snow(q){const[x0,z0]=SPOT.snow;q.total=5;q.hud=()=>`❄️ ${q.score} / ${q.tota
 /* 題型四:果園市集(數數 + 水果複數),狐狸來買水果,把對的數量放進籃子 */
 market(q){const[sx,sz]=MK.stall,lv=engLv,maxN=lv==='starter'?5:lv==='basic'?8:10,kinds=shuffle(Object.keys(FRUIT)).slice(0,EL().opts);
  q.total=5;q.inB=[];q.busy=false;
- q.cam={target:new T.Vector3(sx-.6,1.5,sz+1.2),dist:9.2,yaw:0,pitch:.36};
- hero.position.set(sx+.9,0,sz-1.15);hero.rotation.y=0;stallFruit.visible=false;
- const fox=animals.find(a=>a.lv===5&&a.kind==='fox');
- const bub=qput(card('',{bg:'#ffffff',line:'#f0a040',scale:2.7,size:56}),true);bub.position.set(MK.fox[0]-.5,2.85,MK.fox[1]);
- const crates=kinds.map((k,i)=>{const g=new T.Group();g.position.set(sx-.5+(i-(kinds.length-1)/2)*1,1,sz+.1);
-  const b=new T.Mesh(box(.85,.3,.7),new T.MeshLambertMaterial({color:0xd09a5a,map:woodTex}));b.position.y=.15;b.castShadow=true;g.add(b);
-  for(let j=0;j<5;j++){const f=makeFruit(k,.75);f.position.set((j%3-1)*.24,.26+(j>2?.1:0),j>2?.05:-.12);f.rotation.y=j*1.3;g.add(f)}
-  const lab=card((lv==='starter'?FRUIT[k][1]+' ':'')+k,{scale:1.1,size:60});lab.position.y=i%2?1.3:.85;g.add(lab);
-  hit(g,.6,.3);g.userData={k,ph:i,shake:0};return qput(g,true)});
- const basket=new T.Group();basket.position.set(sx+1.9,1,sz+.1);
- {const wm=new T.MeshLambertMaterial({color:0xc08a4a,map:woodTex,side:T.DoubleSide});const w=new T.Mesh(new T.CylinderGeometry(.42,.3,.42,14,1,true),wm);w.position.y=.21;basket.add(w);
-  const bt=new T.Mesh(cyl(.3,.3,.04,14),wm);bt.position.y=.02;basket.add(bt);const h=new T.Mesh(new T.TorusGeometry(.4,.035,6,20,Math.PI),wm);h.position.y=.42;basket.add(h)}
- const bl=card('🧺 0',{w:384,h:128,scale:1.5,size:60});bl.position.y=1.2;basket.add(bl);hit(basket,.6,.3);basket.userData={basket:true};qput(basket,true);
- const bdraw=()=>bl.draw(`🧺 ${q.inB.length} 給狐狸`);bdraw();
+ q.cam={target:new T.Vector3(sx,1.45,sz+1.9),dist:7.2,yaw:0,pitch:.42};
+ hero.position.set(sx+.9,0,sz-1.15);hero.rotation.y=0;
+ const fox=animals.find(a=>a.lv===5&&a.kind==='fox'),foxAt=fox&&fox.g.position.clone();if(fox){fox.g.position.set(sx-2.05,0,sz+2.75);fox.g.rotation.y=0}
+ const bub=qput(card('',{bg:'#ffffff',line:'#f0a040',scale:3,size:56}),true);bub.position.set(sx,2.55,sz+1.3);
+ /* 水果箱放在攤位前面的地上,放大一點,手機上比較好點 */
+ const crates=kinds.map((k,i)=>{const g=new T.Group();g.position.set(sx+(i-(kinds.length-1)/2)*1.12,0,sz+1.3);g.scale.setScalar(1.15);
+  const b=new T.Mesh(box(.85,.34,.7),new T.MeshLambertMaterial({color:0xd09a5a,map:woodTex}));b.position.y=.17;b.castShadow=true;g.add(b);
+  for(let j=0;j<5;j++){const f=makeFruit(k,.8);f.position.set((j%3-1)*.25,.3+(j>2?.11:0),j>2?.05:-.12);f.rotation.y=j*1.3;g.add(f)}
+  const lab=card(FRUIT[k][1]+' '+k,{scale:1.15,size:64});lab.position.y=i%2?1.4:.95;g.add(lab);
+  hit(g,.7,.35);g.userData={k,ph:i,shake:0};return qput(g,true)});
+ const basket=new T.Group();basket.position.set(sx+1.55,0,sz+2.85);
+ {const wm=new T.MeshLambertMaterial({color:0xc08a4a,map:woodTex,side:T.DoubleSide});const w=new T.Mesh(new T.CylinderGeometry(.58,.44,.5,16,1,true),wm);w.position.y=.25;basket.add(w);
+  const bt=new T.Mesh(cyl(.44,.44,.04,16),wm);bt.position.y=.02;basket.add(bt);const h=new T.Mesh(new T.TorusGeometry(.55,.04,6,20,Math.PI),wm);h.position.y=.5;basket.add(h)}
+ const bl=card('🧺 0',{w:256,h:128,scale:1.1,size:72});bl.position.y=1.2;basket.add(bl);hit(basket,.7,.35);basket.userData={basket:true};qput(basket,true);
+ const bdraw=()=>bl.draw(`🧺 ${q.inB.length}`);bdraw();
+ /* 畫面下方的兩顆大按鈕:拿出一顆(數錯了可以改)、交給狐狸 */
+ $('qextra').innerHTML='<button id="qundo" type="button">↩️ 拿出</button><button id="qgive" type="button">🧺 給狐狸</button>';
  q.hud=()=>`第 ${Math.min(q.round+1,q.total)} / ${q.total} 題 · ⭐ ${q.score}`;
  q.say=()=>q.line&&say(q.line,'fox');
  const empty=()=>{q.inB.forEach(f=>{scene.remove(f);dispose(f);q.items=q.items.filter(x=>x!==f)});q.inB=[];bdraw()};
+ const slot=i=>{const a=i*2.4,r=i?.24:0;return basket.position.clone().add(new T.Vector3(Math.cos(a)*r,.16+(i/5|0)*.15,Math.sin(a)*r))};
  function round(){clearRound();q.inB=[];bdraw();if(q.round>=q.total)return endQuest(true);
   const k=kinds[Math.random()*kinds.length|0];let n=1+(Math.random()*maxN|0);if(q.last&&q.last[1]===n)n=n%maxN+1;
   q.want=[k,n];q.last=q.want;q.miss=false;
   q.line=lv==='starter'?fruitN(k,n):lv==='basic'?`I want ${fruitN(k,n)}.`:`Can I have ${fruitN(k,n)}, please?`;
   bub.draw(lv==='adv'?'🔊 聽聽看 Listen!':lv==='starter'?`${FRUIT[k][1]} ${fruitN(k,n)}`:q.line);
   q.targets.push(...crates,basket);hud();
-  setQ(lv==='adv'?'🎧 狐狸要買什麼?點水果箱把水果放進籃子,數好了點籃子交給牠!':'🦊 狐狸要買水果!點水果箱放進籃子,數好了點 🧺 交給牠(🔊 可以再聽一次)');
+  setQ(lv==='adv'?'🎧 聽狐狸要什麼,點水果箱放進籃子。數好按「🧺 給狐狸」,數錯按「↩️ 拿出」':'🦊 點水果箱放進籃子。數好按「🧺 給狐狸」,數錯按「↩️ 拿出」');
   qlater(q.say,600)}
- q.pick=o=>{const u=o.userData;if(q.busy)return;const[k,n]=q.want;
-  if(u.basket){const c=q.inB.length;
-   if(!c){setQ('籃子是空的!先點水果箱,把水果放進去');return}
-   if(c===n){q.busy=true;if(!q.miss)q.score++;q.round++;beep(true);hud();say('Here you are!',heroKey);qlater(()=>say('Thank you!','fox'),1300);
-    setQ(`✅ ${fruitN(k,n)} = ${NUMZ[n]}個${FRUIT[k][0]}${q.miss?'':' ⭐'}`);
-    const to=new T.Vector3(MK.fox[0],1.2,MK.fox[1]);q.inB.forEach((f,i)=>{const from=f.position.clone();qlater(()=>tween(.6,p=>{f.position.lerpVectors(from,to,p);f.position.y+=Math.sin(p*Math.PI)*1.2},()=>f.visible=false),i*70)});
-    qlater(()=>{if(fox)fox.hi=1.2;firework(MK.fox[0],3.5,MK.fox[1])},700);
-    qlater(()=>{q.busy=false;round()},2700)}
-   else{q.miss=true;beep(false);
-    if(c<n){say('More, please!','fox');setQ(lv==='adv'?'還不夠喔!More, please! 再聽一次':`還不夠喔!More, please! 狐狸要 ${NUMW[n]}`);qlater(q.say,1400)}
-    else{say('Too many!','fox');setQ('太多了!Too many! 籃子清空,重新數一次');q.busy=true;qlater(()=>{empty();q.busy=false;q.say()},1400)}}
-   return}
+ function give(){if(q.busy)return;const[k,n]=q.want,c=q.inB.length;
+  if(!c){setQ('籃子是空的!先點水果箱,把水果放進去');return}
+  if(c===n){q.busy=true;if(!q.miss)q.score++;q.round++;beep(true);hud();say('Here you are!',heroKey);qlater(()=>say('Thank you!','fox'),1300);
+   setQ(`✅ ${fruitN(k,n)} = ${NUMZ[n]}個${FRUIT[k][0]}${q.miss?'':' ⭐'}`);
+   const to=fox?fox.g.position.clone().setY(1.2):new T.Vector3(MK.fox[0],1.2,MK.fox[1]);q.inB.forEach((f,i)=>{const from=f.position.clone();qlater(()=>tween(.6,p=>{f.position.lerpVectors(from,to,p);f.position.y+=Math.sin(p*Math.PI)*1.2},()=>f.visible=false),i*70)});
+   qlater(()=>{if(fox){fox.hi=1.2;firework(fox.g.position.x,3.2,fox.g.position.z)}},700);
+   qlater(()=>{q.busy=false;round()},2700)}
+  else{q.miss=true;beep(false);
+   if(c<n){say('More, please!','fox');setQ(lv==='adv'?'還不夠喔!More, please! 再聽一次':`還不夠喔!More, please! 狐狸要 ${NUMW[n]}`);qlater(q.say,1400)}
+   else{say('Too many!','fox');setQ('太多了!Too many! 按「↩️ 拿出」把多的拿出來');qlater(q.say,1400)}}}
+ function undo(){if(q.busy||!q.inB.length)return;const f=q.inB.pop(),cr=f.userData.crate,from=f.position.clone(),to=cr.localToWorld(new T.Vector3(0,.45,0));
+  tween(.3,p=>{f.position.lerpVectors(from,to,p);f.position.y+=Math.sin(p*Math.PI)*.5},()=>{scene.remove(f);dispose(f);q.items=q.items.filter(x=>x!==f)});
+  tone(330,.1,.08);bdraw();setQ(`拿出一顆,現在籃子裡有 ${q.inB.length} 個(${NUMW[q.inB.length]})`)}
+ $('qundo').onclick=undo;$('qgive').onclick=give;
+ q.pick=o=>{const u=o.userData;if(q.busy)return;const[k]=q.want;
+  if(u.basket)return give();
   if(u.k!==k){q.miss=true;u.shake=.5;beep(false);say(['No, thank you.',`I want ${FRUIT[k][2]}.`],'fox');setQ(`不是${FRUIT[u.k][0]} ${u.k} 喔!狐狸要的是別的水果,再聽一次`);return}
-  if(q.inB.length>=10){setQ('籃子滿了!點 🧺 交給狐狸');return}
-  const i=q.inB.length,f=qput(makeFruit(k,.75)),from=o.localToWorld(new T.Vector3(0,.4,0)),a=i*2.4,r=i?.17:0,to=basket.position.clone().add(new T.Vector3(Math.cos(a)*r,.12+(i/5|0)*.13,Math.sin(a)*r));
-  f.position.copy(from);q.inB.push(f);tween(.35,p=>{f.position.lerpVectors(from,to,p);f.position.y+=Math.sin(p*Math.PI)*.7});
+  if(q.inB.length>=10){setQ('籃子滿了!按「🧺 給狐狸」');return}
+  const i=q.inB.length,f=qput(makeFruit(k,.85)),from=o.localToWorld(new T.Vector3(0,.5,0)),to=slot(i);f.userData.crate=o;
+  f.position.copy(from);q.inB.push(f);tween(.35,p=>{f.position.lerpVectors(from,to,p);f.position.y+=Math.sin(p*Math.PI)*.8});
   const c=q.inB.length;say(NUMW[c]);tone(480+c*55,.12,.1);bdraw()};
- q.update=(t,dt)=>{bub.position.y=2.85+Math.sin(t*2)*.06;crates.forEach(g=>{const u=g.userData;if(u.shake>0){u.shake-=dt;g.rotation.z=Math.sin(u.shake*45)*.12}else g.rotation.z=0})};
- q.cleanup=()=>{stallFruit.visible=true;hero.position.set(MK.st[0],0,MK.st[1]+1.4);hero.rotation.y=Math.PI};
+ q.update=(t,dt)=>{bub.position.y=2.9+Math.sin(t*2)*.06;crates.forEach(g=>{const u=g.userData;if(u.shake>0){u.shake-=dt;g.rotation.z=Math.sin(u.shake*45)*.12}else g.rotation.z=0})};
+ q.cleanup=()=>{$('qextra').innerHTML='';if(fox&&foxAt)fox.g.position.copy(foxAt);hero.position.set(MK.st[0],0,MK.st[1]+1.4);hero.rotation.y=Math.PI};
  round()},
 
-/* 小任務:摘水果,一邊摘一邊用英文數 one apple, two apples… */
-pick(q){const[x0,z0]=SPOT.pick,k=['apple','orange','pear'][Math.random()*3|0];q.total=5;q.hud=()=>`${FRUIT[k][1]} ${q.score} / ${q.total}`;
- q.cam={target:new T.Vector3(x0+.8,1.5,z0+.6),dist:7.5,yaw:1.2,pitch:.32};hero.position.set(x0+.5,0,z0+2.5);hero.rotation.y=-2.9;
+/* 小任務:摘水果,把蘋果樹和橘子樹上的水果都摘下來(摘完自動完成),一邊摘一邊數 one apple, two apples… */
+pick(q){const trees=[[SPOT.pick,'apple'],[SPOT.pick2,'orange']],M=[(SPOT.pick[0]+SPOT.pick2[0])/2,(SPOT.pick[1]+SPOT.pick2[1])/2],yaw=-.71,dx=Math.sin(yaw),dz=Math.cos(yaw),PER=4;
+ q.total=PER*2;const cnt={apple:0,orange:0};q.hud=()=>`🍎 ${cnt.apple} / ${PER} · 🍊 ${cnt.orange} / ${PER}`;
+ q.cam={target:new T.Vector3(M[0]+dx*.6,1.5,M[1]+dz*.6),dist:8.2,yaw,pitch:.3};hero.position.set(M[0]-dx*.2,0,M[1]-dz*.2);hero.rotation.y=yaw;
  q.say=()=>q.last&&say(q.last);
- const bk=new T.Group();bk.position.set(x0+1.6,0,z0+1.1);{const wm=new T.MeshLambertMaterial({color:0xc08a4a,map:woodTex,side:T.DoubleSide});const w=new T.Mesh(new T.CylinderGeometry(.42,.3,.42,14,1,true),wm);w.position.y=.21;bk.add(w);const bt=new T.Mesh(cyl(.3,.3,.04,14),wm);bt.position.y=.02;bk.add(bt)}qput(bk,true);
- for(let i=0;i<5;i++){const a=1.2+(i-2)*.42,y=1.55+(i%2)*.55,rr=Math.sqrt(Math.max(.15,1-((y-1.98)/1.05)**2))*1.05+.08;
-  const f=makeFruit(k,1);f.position.set(x0+Math.sin(a)*rr,y-.15,z0+Math.cos(a)*rr);hit(f,.32,.15);f.userData={ph:i};q.targets.push(qput(f))}
- hud();setQ(`點樹上的${FRUIT[k][0]},摘下來放進籃子,一起用英文數! Pick the fruit!`);
- q.pick=f=>{q.targets=q.targets.filter(x=>x!==f);const n=++q.score,from=f.position.clone(),a=n*2.4,to=bk.position.clone().add(new T.Vector3(Math.cos(a)*(n>1?.16:0),.12+(n>3?.12:0),Math.sin(a)*(n>1?.16:0)));
-  f.userData.ph=null;tween(.55,p=>{f.position.lerpVectors(from,to,p);f.position.y+=Math.sin(p*Math.PI)*.4;f.rotation.z=p*4});
-  q.last=fruitN(k,n);say(q.last);setQ(`${FRUIT[k][1]} ${q.last}(${NUMZ[n]}個${FRUIT[k][0]})`);hud();tone(500+n*70,.15,.1);
-  if(q.score===q.total)qlater(()=>endQuest(true),1800)};
- q.update=t=>q.targets.forEach(f=>{if(f.userData.ph!=null)f.rotation.z=Math.sin(t*2+f.userData.ph)*.15})},
+ const bk=new T.Group();bk.position.set(M[0]+dx*1.4,0,M[1]+dz*1.4);
+ {const wm=new T.MeshLambertMaterial({color:0xc08a4a,map:woodTex,side:T.DoubleSide});const w=new T.Mesh(new T.CylinderGeometry(.58,.44,.5,16,1,true),wm);w.position.y=.25;bk.add(w);
+  const bt=new T.Mesh(cyl(.44,.44,.04,16),wm);bt.position.y=.02;bk.add(bt);const h=new T.Mesh(new T.TorusGeometry(.55,.04,6,20,Math.PI),wm);h.position.y=.5;bk.add(h)}qput(bk,true);
+ trees.forEach(([[x0,z0],k],ti)=>{for(let j=0;j<PER;j++){const a=yaw+(j-1.5)*.5,y=1.5+(j%2)*.62,rr=Math.sqrt(Math.max(.15,1-((y-1.98)/1.05)**2))*1.05+.12;
+  const f=makeFruit(k,1.15);f.position.set(x0+Math.sin(a)*rr,y-.18,z0+Math.cos(a)*rr);hit(f,.38,.18);f.userData={ph:ti*4+j,k};q.targets.push(qput(f))}});
+ hud();setQ('把蘋果樹 🍎 和橘子樹 🍊 上的水果都摘下來!全部摘完就自動完成,不用按按鈕 🧺');
+ let inB=0;
+ q.pick=f=>{const k=f.userData.k;q.targets=q.targets.filter(x=>x!==f);const n=++cnt[k],i=inB++,a=i*2.4,r=i<5?(i?.24:0):.14,
+   from=f.position.clone(),to=bk.position.clone().add(new T.Vector3(Math.cos(a)*r,.14+(i<5?0:.16),Math.sin(a)*r));
+  f.userData.ph=null;f.rotation.set(0,0,0);tween(.55,p=>{f.position.lerpVectors(from,to,p);f.position.y+=Math.sin(p*Math.PI)*.5;f.rotation.z=Math.sin(p*Math.PI)*.5;f.scale.setScalar(1.15-p*.35)});
+  q.last=fruitN(k,n);say(q.last);hud();tone(500+inB*45,.15,.1);
+  const left=q.total-inB;
+  if(left)setQ(`${FRUIT[k][1]} ${q.last}(${NUMZ[n]}個${FRUIT[k][0]})・還剩 ${left} 顆`);
+  else{setQ(`🎉 全部摘完了!🍎 ${fruitN('apple',PER)}、🍊 ${fruitN('orange',PER)}`);qlater(()=>{firework(bk.position.x,2.2,bk.position.z);endQuest(true)},2000)}};
+ q.update=t=>q.targets.forEach(f=>{if(f.userData.ph!=null)f.rotation.z=Math.sin(t*2+f.userData.ph)*.12})},
+
 
 /* 題型五:海邊捉迷藏(位置介系詞 in / on / under / next to),聽句子找出動物躲在哪裡 */
 sea(q){const[ax,az]=CO.area,lv=engLv,n=EL().opts,refs=shuffle(Object.keys(REF));q.total=5;
@@ -1072,7 +1108,7 @@ drop(q){const list=shuffle(words());q.total=5;
  const COL=[0xff6f91,0x7ee8fa,0xa6ff7a,0xffb347];
  function spots(n){const out=[],off=Math.random()*6.283;
   /* 落點要避開椰子葉(葉子伸得很長)、其他東西、泳池和遊戲圈,寶箱才不會卡在樹上;找不到時才慢慢放寬 */
-  const open=(x,z,k)=>!TREES.some(([tx,tz,r,l])=>(!l||l<=level)&&Math.hypot(x-tx,z-tz)<r*5.1*k+1.1)&&!solid.some(([sx,sz,r,l])=>(!l||l<=level)&&Math.hypot(x-sx,z-sz)<r+1.3*k)
+  const open=(x,z,k)=>!TREES.some(([tx,tz,r,l])=>U(l)&&Math.hypot(x-tx,z-tz)<r*5.1*k+1.1)&&!solid.some(([sx,sz,r,l])=>U(l)&&Math.hypot(x-sx,z-sz)<r+1.3*k)
    &&!inWater(x,z,1.4*k)&&!ALL.some(s=>Math.hypot(s.x-x,s.z-z)<2.2*k)&&!out.some(([ox,oz])=>Math.hypot(ox-x,oz-z)<2.6*k);
   for(let i=0;i<n;i++){let pt=null;for(let k=0;k<900&&!pt;k++){const lo=k<600?1:k<800?.7:.4,a=k<300?off+(i+.15+Math.random()*.7)/n*6.283:Math.random()*6.283,r=BEACH.edge(a)*(.1+Math.random()*.75),x=BEACH.x+Math.cos(a)*r,z=BEACH.z+Math.sin(a)*r;
     if(walkable(x,z)&&open(x,z,lo)&&Math.hypot(x-hero.position.x,z-hero.position.z)>2)pt=[x,z]}
@@ -1180,7 +1216,26 @@ function speakWord(){const rows=words();if(!rows.length)return;const w=rows[Math
 
 /* ===== 島嶼養成:☀️ 陽光讓島升級,💎 寶石換裝扮和裝飾 ===== */
 const LV_NEWS={2:'木吊橋長出來,陽光沙灘島浮上來了!過橋去玩熱氣球尋寶、撿泳圈',3:'森林長滿大樹和花,木屋村蓋好了!',4:'天空出現彩虹和熱氣球,雪頂山島浮上來了!到森林北邊玩彩虹石橋',5:'西邊長出木棧橋,果園市集島浮上來了!去水果攤賣水果給狐狸、到果樹下摘水果',6:'沙灘島北邊長出木棧橋,珊瑚礁島浮上來了!去玩海邊捉迷藏(in / on / under / next to)、到潟湖餵魚'};
-const OV={1:[0,0,48],2:[15,3,64],3:[15,3,64],4:[12,-12,88],5:[0,-10,100],6:[-2,-12,108]};
+/* 看群島:依照已經有的島,算出要看的範圍 */
+function ovNow(){const L=ISL.filter(I=>U(I.lv));const x0=Math.min(...L.map(I=>I.x-I.R)),x1=Math.max(...L.map(I=>I.x+I.R)),z0=Math.min(...L.map(I=>I.z-I.R)),z1=Math.max(...L.map(I=>I.z+I.R));
+ return[(x0+x1)/2,(z0+z1)/2,20+Math.max(x1-x0,z1-z0)*1.08]}
+const ISLE_NEWS={beach:'木吊橋長出來,陽光沙灘島浮上來了!過橋去玩熱氣球尋寶、撿泳圈',peak:'天空出現彩虹和熱氣球,雪頂山島浮上來了!到森林北邊玩彩虹石橋',
+ market:'西邊長出木棧橋,果園市集島浮上來了!去水果攤賣水果給狐狸、到果樹下摘水果',coral:'森林東北邊長出木棧橋,珊瑚礁島浮上來了!去玩海邊捉迷藏(in / on / under / next to)、到潟湖餵魚'};
+const ISLE_INFO={beach:'熱氣球尋寶・撿泳圈',market:'水果市集・摘水果',peak:'🌈 彩虹石橋・雪人穿搭',coral:'海邊捉迷藏・餵魚'};
+function openIslePick(){if(pendingPicks()<=0)return;const d=$('isle');let sel=null;const have=1+SAVE.isles.length;
+ const list=[...EASY,...HARD].filter(k=>!owned(k));
+ d.querySelector('.row').innerHTML=list.map(k=>{const hard=HARD.includes(k),lock=hard&&have<HARD_AFTER,I=ISL.find(i=>i.key===k);
+  return `<button type="button" data-k="${k}"${lock?' disabled':''}><span class="ic">${lock?'🔒':DOOR[k][0]}</span><b>${I.name}</b><small>${DOOR[k][2]}</small><small>${ISLE_INFO[k]}</small>`
+   +`<i class="${hard?'hard':'easy'}">${hard?(lock?`再蓋 ${HARD_AFTER-have} 座島就能選`:'⭐ 進階'):'簡單'}</i></button>`}).join('');
+ const ok=$('isleok');ok.disabled=true;ok.textContent='先點一座島';
+ d.querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>{sel=b.dataset.k;d.querySelectorAll('button[data-k]').forEach(x=>x.classList.toggle('sel',x===b));
+  ok.disabled=false;ok.textContent=`✅ 就蓋${ISL.find(i=>i.key===sel).name}!`;say('Good choice!')});
+ ok.onclick=()=>{if(!sel)return;d.hidden=true;document.body.classList.remove('islepick');pickIsle(sel)};
+ d.hidden=false;document.body.classList.add('islepick')}
+function pickIsle(k){if(owned(k)||pendingPicks()<=0)return;SAVE.isles.push(k);persist();bgmWin();applyLevel(true);showScore();renderDoor();
+ const l=+Object.keys(ISLV).find(x=>ISLV[x]===k),an=animals.filter(x=>x.lv===l).map(a=>` ${ANI[a.kind][1]} ${ANI[a.kind][0]} ${a.kind}`).join('、');
+ bubble(`🏝️ ${ISLE_NEWS[k]}${an?an+' 搬來了!':''}`,9);for(let i=0;i<5;i++)setTimeout(()=>firework(hero.position.x+Math.random()*8-4,5+Math.random()*3,hero.position.z+Math.random()*8-4),i*350);
+ if(!quest&&!picking){overview=true;label();setTimeout(()=>{if(!quest){overview=false;label()}if(pendingPicks()>0)openIslePick()},5000)}else if(pendingPicks()>0)setTimeout(openIslePick,1500)}
 const gro=[];const gtween=(dur,fn,done)=>gro.push({t:0,dur,fn,done});
 
 /* Lv.4 天空裝飾:彩虹與熱氣球 */
@@ -1200,12 +1255,12 @@ function animal(kind,lv,cx,cz,rad,still){const c=standee(kind),g=c.g;g.position.
 animal('frog',1,-6,1.5,2.5);animal('rabbit',2,27.5,9,3.2);animal('fox',3,-3,-.5,3);animal('panda',3,4,-2.5,2.5);animal('owl',4,-3.5,-30.5,2.4);animal('fox',5,MK.fox[0],MK.fox[1],0,true);
 {const a=animal('snowman',4,SM.x,SM.z,0,true);a.g.add(snowman);snowman.userData.card=a.c.card}
 /* 主角不能走進樹冠裡(被葉子擋住);已經在裡面時可以往外走 */
-const heroTree=(x0,z0,x,z)=>!TREES.some(([tx,tz,r,l])=>{if(l&&l>level)return false;const R=r*.8+.3,d=Math.hypot(x-tx,z-tz);return d<R&&d<Math.hypot(x0-tx,z0-tz)});
+const heroTree=(x0,z0,x,z)=>!TREES.some(([tx,tz,r,l])=>{if(!U(l))return false;const R=r*.8+.3,d=Math.hypot(x-tx,z-tz);return d<R&&d<Math.hypot(x0-tx,z0-tz)});
 /* 主角不能穿過小動物;已經靠太近時只能往外走,不會卡住 */
 const heroOK=(x0,z0,x,z)=>heroTree(x0,z0,x,z)&&!animals.some(a=>{if(!a.g.visible)return false;const p=a.g.position,r=.45+a.c.w*.42,d=Math.hypot(x-p.x,z-p.z);return d<r&&d<Math.hypot(x0-p.x,z0-p.z)});
 const AVOID=[[SPOT.water[0]-1.2,SPOT.water[1],1.3],[SPOT.water[0]+1.2,SPOT.water[1],1.3]];
-const aOK=(a,x,z)=>walkable(x,z)&&!TREES.some(([tx,tz,r,l])=>(!l||l<=level)&&Math.hypot(x-tx,z-tz)<r+a.c.w*.45)
- &&!solid.some(([sx,sz,r,l])=>r>=.3&&(!l||l<=level)&&Math.hypot(x-sx,z-sz)<r+a.c.w*.5)
+const aOK=(a,x,z)=>walkable(x,z)&&!TREES.some(([tx,tz,r,l])=>U(l)&&Math.hypot(x-tx,z-tz)<r+a.c.w*.45)
+ &&!solid.some(([sx,sz,r,l])=>r>=.3&&U(l)&&Math.hypot(x-sx,z-sz)<r+a.c.w*.5)
  &&!AVOID.some(([sx,sz,r])=>Math.hypot(x-sx,z-sz)<r+a.c.w*.4)
  &&Math.hypot(x-hero.position.x,z-hero.position.z)>.5+a.c.w*.45
  &&!animals.some(b=>b!==a&&b.g.visible&&Math.hypot(x-b.g.position.x,z-b.g.position.z)<(a.c.w+b.c.w)*.45);
@@ -1213,21 +1268,21 @@ function greet(a){const art=/^[aeiou]/.test(a.kind)?'an':'a',[zh,emo]=ANI[a.kind
  bubble(`${emo} Hi! I am ${art} ${a.kind}. 我是${zh}!`);say(`Hi! I am ${art} ${a.kind}.`,a.kind)}
 
 /* 等級變化:新東西長出來或整座島浮上來 */
-function applyLevel(anim){woodBridge.fixed=level>=2;marketBridge.fixed=level>=5;coralBridge.fixed=level>=6;
- scene.children.forEach(o=>{const u=o.userData;if(u.lv==null)return;const show=level>=u.lv&&!(u.gate&&!rainbow.fixed);
+function applyLevel(anim){woodBridge.fixed=U(2);marketBridge.fixed=U(5);coralBridge.fixed=U(6);
+ scene.children.forEach(o=>{const u=o.userData;if(u.lv==null)return;const show=U(u.lv)&&!(u.gate&&!rainbow.fixed);
   if(show&&!o.visible&&anim){o.visible=true;const d=Math.random()*.5;
    if(u.lv===2||u.lv===4||u.lv===5||u.lv===6){o.position.y=u.oy-30;gtween(1.8+d,p=>o.position.y=u.oy-30*Math.pow(1-p,3))}
    else{o.scale.setScalar(.001);gtween(.7+d,p=>o.scale.copy(u.os).multiplyScalar(Math.max(.001,p<.7?p/.7*1.12:1.12-(p-.7)*.4)))}}
   else if(!anim||!show)o.visible=show});
  showMarks();
- animals.forEach(a=>a.g.visible=level>=a.lv)}
-function showMarks(){ALL.forEach(s=>{const ok=level>=s.lv;s.ring.visible=ok;s.label.visible=ok&&!quest&&!dressing;s.gems.forEach(g=>g.visible=ok&&!s.done)})}
+ animals.forEach(a=>a.g.visible=U(a.lv))}
+function showMarks(){ALL.forEach(s=>{const ok=U(s.lv);s.ring.visible=ok;s.label.visible=ok&&!quest&&!dressing;s.gems.forEach(g=>g.visible=ok&&!s.done)})}
 function addSun(n){const before=level;SAVE.sun+=n;persist();const nl=levelOf(SAVE.sun);showScore();if(nl>before)setTimeout(()=>levelUp(nl),1800)}
 function levelUp(nl){level=nl;bgmWin();applyLevel(true);showScore();say('Level up!');
  for(let i=0;i<6;i++)setTimeout(()=>firework(hero.position.x+Math.random()*8-4,5+Math.random()*3,hero.position.z+Math.random()*8-4),i*350);
+ if(pendingPicks()>0){bubble(`🎉 升級到 Lv.${nl}!可以選一座新的島嶼了!`,4);setTimeout(()=>{if(quest)return;openIslePick()},1600);return}
  const an=animals.filter(x=>x.lv===nl).map(a=>` ${ANI[a.kind][1]} ${ANI[a.kind][0]} ${a.kind}`).join('、'),an2=an?an+' 搬來了!':'';
- bubble(`🎉 小島升級到 Lv.${nl} ${LEVELS[nl-1][1]}!${LV_NEWS[nl]||''}${an2}`,9);
- if(!quest&&!picking&&(nl===2||nl===4||nl===5||nl===6)){overview=true;label();setTimeout(()=>{if(!quest){overview=false;label()}},5000)}}
+ bubble(`🎉 小島升級到 Lv.${nl} ${LEVELS[nl-1][1]}!${LV_NEWS[nl]||''}${an2}`,9)}
 
 /* 島上裝飾:用寶石買,自己決定放哪裡 */
 const DECO={sunflower:['向日葵','a sunflower','🌻',2,.4],flag:['旗子','a flag','🚩',2,.3],flowers:['花盆','a flower pot','🌷',3,.5],mailbox:['信箱','a mailbox','📮',3,.4],birdhouse:['鳥屋','a birdhouse','🐦',3,.45],
@@ -1323,7 +1378,7 @@ const saveDeco=()=>{SAVE.deco=decos.map(d=>({k:d.k,x:+d.x.toFixed(2),z:+d.z.toFi
 (SAVE.deco||[]).forEach(d=>DECO[d.k]&&putDeco(d.k,d.x,d.z,d.ry));
 const placeRing=new T.Mesh(new T.RingGeometry(.9,1.1,32),new T.MeshBasicMaterial({color:0x8fd06a,transparent:true,opacity:.8,side:T.DoubleSide}));placeRing.rotation.x=-Math.PI/2;placeRing.visible=false;scene.add(placeRing);
 function canPlace(k,x,z){const r=DECO[k][4],I=islandAt(x,z,r+.3);
- return !!I&&I.lv<=level&&!inWater(x,z,r)&&!bridgeAt(x,z,r)&&!solid.some(([a,b,rr,l])=>(!l||l<=level)&&Math.hypot(x-a,z-b)<rr+r)&&!ALL.some(s=>Math.hypot(s.x-x,s.z-z)<2.2+r)&&Math.hypot(SM.x-x,SM.z-z)>1.5+r}
+ return !!I&&U(I.lv)&&!inWater(x,z,r)&&!bridgeAt(x,z,r)&&!solid.some(([a,b,rr,l])=>U(l)&&Math.hypot(x-a,z-b)<rr+r)&&!ALL.some(s=>Math.hypot(s.x-x,s.z-z)<2.2+r)&&Math.hypot(SM.x-x,SM.z-z)>1.5+r}
 function startPlace(k,isNew,d){placing={k,isNew,d,ry:d?d.ry:hero.rotation.y+Math.PI,ok:false};
  if(d){solid.splice(solid.indexOf(d.sol),1);decos.splice(decos.indexOf(d),1);placing.g=d.g}else{placing.g=makeDeco(k);scene.add(placing.g)}
  placeRing.visible=true;overview=false;label();document.body.classList.add('placing');$('place').hidden=false;$('pputaway').hidden=isNew;
@@ -1350,6 +1405,7 @@ $('shopbtn').onclick=openShop;$('sclose').onclick=closeShop;$('sdress').onclick=
 
 /* 讀取進度 */
 level=levelOf(SAVE.sun);if(SAVE.rainbow)rainbow.fixed=true;
+if(!Array.isArray(SAVE.isles)){SAVE.isles=ISLE_SLOTS.filter(l=>l<=level).map(l=>ISLV[l]);persist()}
 stations.forEach(s=>{if(SAVE.done[s.game]){s.done=true;s.label.draw('✓ '+s.name);s.ring.material.color.set(0x8fd06a)}});
 applyLevel(false);
 function tickGrowth(t,dt){bgmTick(dt);{const I=islandAt(hero.position.x,hero.position.z);if(I&&I.key!==SAVE.isle&&!quest&&!picking){SAVE.isle=I.key;persist()}}
@@ -1396,13 +1452,13 @@ function makeHello(){const[ic,hi]=hiTime();return BACK?`${ic} ${hi}!${HELLO2[Mat
 function goHello(){const[ic,hi]=hiTime(),extra=SAVE.streak>1?`連續 ${SAVE.streak} 天來玩,好厲害!${streakGift?`送你 +${streakGift} 💎!`:''}`:level<LEVELS.length?`再收集 ${LEVELS[level][0]-SAVE.sun} ☀️ 就能升級!`:'';
  return `${ic} ${hi}!和「${who.name}」一起出發破關吧!${CHEER[Math.random()*CHEER.length|0]}${extra?' '+extra:''}`}
 function renderDoor(){const d=$('door');d.hidden=!BACK;if(!BACK)return;const cur=SAVE.isle||'forest';
- d.innerHTML='<p>🚪 任意門:想去哪座島?點一下直接出發!</p><div class="row">'+ISL.map(I=>{const lock=I.lv>level,here=I.key===cur&&!lock;
-  return `<button type="button" data-k="${I.key}"${lock?' disabled':''}${here?' class="cur"':''} aria-label="${I.name} ${lock?'Lv.'+I.lv+' 解鎖':DOOR[I.key][2]}"><span class="ic">${lock?'🔒':DOOR[I.key][0]}</span><b>${I.name}</b><small>${lock?`Lv.${I.lv} 解鎖`:DOOR[I.key][2]}</small>${here?'<i>上次在這裡</i>':''}</button>`}).join('')+'</div><p class="swipe" hidden>👈 滑動看更多島 👉</p><p class="or"><button type="button" id="pdress">👗 先換裝再出發</button></p>';
+ d.innerHTML='<p>🚪 任意門:想去哪座島?點一下直接出發!</p><div class="row">'+ISL.map(I=>{const lock=!U(I.lv),here=I.key===cur&&!lock;
+  return `<button type="button" data-k="${I.key}"${lock?' disabled':''}${here?' class="cur"':''} aria-label="${I.name} ${lock?'升級時可以選':DOOR[I.key][2]}"><span class="ic">${lock?'🔒':DOOR[I.key][0]}</span><b>${I.name}</b><small>${lock?'升級時可以選':DOOR[I.key][2]}</small>${here?'<i>上次在這裡</i>':''}</button>`}).join('')+'</div><p class="swipe" hidden>👈 滑動看更多島 👉</p><p class="or"><button type="button" id="pdress">👗 先換裝再出發</button></p>';
  d.querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>enter(b.dataset.k));$('pdress').onclick=()=>{dressGo=true;$('pick').hidden=true;openDress()};
  requestAnimationFrame(()=>{const r=d.querySelector('.row'),c=r.querySelector('.cur');d.querySelector('.swipe').hidden=r.scrollWidth<=r.clientWidth+2;if(c)r.scrollLeft=c.offsetLeft-r.offsetLeft-(r.clientWidth-c.offsetWidth)/2})}
-function goIsle(key){const I=ISL.find(i=>i.key===key);if(!I||I.lv>level)return;const s=stations.find(s=>s.game===DOOR[key][1]);
+function goIsle(key){const I=ISL.find(i=>i.key===key);if(!I||!U(I.lv))return;const s=stations.find(s=>s.game===DOOR[key][1]);
  let best=null;for(let k=0;k<24&&!best?.clear;k++){const a=k*.785+.4,r=2.4+(k>>3)*.9,x=s.x+Math.sin(a)*r,z=s.z+Math.cos(a)*r;if(!walkable(x,z))continue;
-  const cx=Math.sin(a),cz=Math.cos(a),clear=[1.5,3,4.5,6].every(d=>!TREES.some(([tx,tz,tr,l])=>(!l||l<=level)&&Math.hypot(x+cx*d-tx,z+cz*d-tz)<tr+.4));
+  const cx=Math.sin(a),cz=Math.cos(a),clear=[1.5,3,4.5,6].every(d=>!TREES.some(([tx,tz,tr,l])=>U(l)&&Math.hypot(x+cx*d-tx,z+cz*d-tz)<tr+.4));
   if(!best||clear)best={x,z,a,clear}}
  if(best){hero.position.set(best.x,0,best.z);hero.rotation.y=best.a+Math.PI;yaw=best.a}
  curIsland=I;SAVE.isle=key;persist()}
@@ -1413,7 +1469,7 @@ function trans(ic,title,msg,mid,hold=1600){if(fxBusy)return;fxBusy=true;const f=
  setTimeout(()=>{try{mid()}catch(e){console.error(e)}setTimeout(()=>{f.classList.remove('on');tone(988,.25,.07);setTimeout(()=>fxBusy=false,500)},hold)},520)}
 function enter(key,pre){const I=ISL.find(i=>i.key===key)||FOREST;
  trans(DOOR[I.key][0],`前往${I.name}`,goHello(),()=>{if(pre)pre();$('pick').hidden=true;$('bubble').hidden=true;$('hint').hidden=true;picking=false;document.body.classList.remove('picking');
-  showMarks();overview=false;label();goIsle(I.key);first=true;until.wave=performance.now()/1000+3.5})}
+  showMarks();overview=false;label();goIsle(I.key);first=true;until.wave=performance.now()/1000+3.5;if(pendingPicks()>0)setTimeout(openIslePick,1500)})}
 const HOMEMSG=['休息一下,等等再出發!','今天表現得很棒喔!','想換個島嶼冒險嗎?','換套衣服再出發吧!','你的島嶼越來越漂亮了!'];
 function goHome(){if(quest||placing||picking)return;if(act)endAct();trans('🏠','回到首頁',HOMEMSG[Math.random()*HOMEMSG.length|0],()=>{$('bubble').hidden=true;openPick()},900)}
 function openPick(){picking=true;document.body.classList.add('picking');$('pick').hidden=false;$('pick').classList.toggle('back',BACK);
@@ -1644,7 +1700,7 @@ function frame(now){
  let found=null;
  ALL.forEach((s,i)=>{s.ring.scale.setScalar(1+Math.sin(t*3+i)*.07);if(s.chore)s.ring.material.color.setHex(coolLeft(s)?0x9aa3a8:0x7ee8fa);
   s.gems.forEach((g,j)=>{g.rotation.y=t*2;g.position.y=1.4+Math.sin(t*2+i+j)*.18});
-  if(free&&!overview&&!placing&&s.lv<=level&&Math.hypot(s.x-hero.position.x,s.z-hero.position.z)<2)found=s});
+  if(free&&!overview&&!placing&&U(s.lv)&&Math.hypot(s.x-hero.position.x,s.z-hero.position.z)<2)found=s});
  if(found!==near){near=found;$('go').hidden=!near;if(near)$('hint').hidden=true}
  if(near){const c=near.chore&&coolLeft(near),txt=c?`${near.name}:明天再來`:(near.done?'再玩一次:':'開始:')+near.name+(near.chore?` (+2 💎 · 今天剩 ${choreLeft(near)} 次)`:'');if($('go').textContent!==txt)$('go').textContent=txt}
  for(let i=sparks.length-1;i>=0;i--){const p=sparks[i];p.life-=dt;p.vy-=4*dt;p.m.position.x+=p.vx*dt;p.m.position.y+=p.vy*dt;p.m.position.z+=p.vz*dt;p.m.scale.setScalar(Math.max(.01,p.life));
@@ -1667,7 +1723,7 @@ function frame(now){
   else{const top=60,fr=Math.max(.2,(H-bx.offsetHeight-14-top)/H),c=(top+fr*H/2)/H;
    dist=Math.min(20,Math.max(5.5,2.9/(.78*fr*ft),2.6/(.8*ft*camera.aspect)));goal.copy(hero.position).y+=1.3-(.5-c)*ft*dist}}
  else if(quest){goal.copy(quest.cam.target);dist=quest.cam.dist*Math.max(1,.9/camera.aspect)*zoom}
- else if(overview){const o=OV[level];goal.set(o[0],-2,o[1]);dist=o[2]*Math.max(1,.95/camera.aspect)*zoom}
+ else if(overview){const o=ovNow();goal.set(o[0],-2,o[1]);dist=o[2]*Math.max(1,.95/camera.aspect)*zoom}
  else{goal.copy(hero.position).y+=1.5;dist=13*zoom}
  const k=first?1:1-Math.exp(-dt*6);
  look.lerp(goal,k);
