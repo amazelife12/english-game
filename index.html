@@ -2003,7 +2003,7 @@ function bgmStart(){if(actx&&actx.state==='suspended')actx.resume().catch(()=>{}
  winEl=new Audio('music/win.mp3');if(actx){try{const s=actx.createMediaElementSource(winEl),g=actx.createGain();g.gain.value=.6;s.connect(g).connect(actx.destination)}catch(e){}}else winEl.volume=.6}
 function bgmTick(dt){if(!bgmOn)return;const I=islandAt(hero.position.x,hero.position.z);if(I)bgmCur=I.key;
  const play=bg[bgmCur]&&!bg[bgmCur].bad?bgmCur:BGM_ALT[bgmCur]||'forest';
- const now=performance.now()/1000,talk=now<duckUntil||(voiceEl&&!voiceEl.paused&&!voiceEl.ended)||(window.speechSynthesis&&speechSynthesis.speaking),base=!musicOn?0:quest?.07:.3,duck=talk?.15:1;
+ const now=performance.now()/1000,talk=now<duckUntil||(voiceEl&&!voiceEl.paused&&!voiceEl.ended)||(window.speechSynthesis&&speechSynthesis.speaking),base=!musicOn||(quest&&quest.s.game==='beat')?0:quest?.07:.3,duck=talk?.15:1;
  for(const k in bg){const o=bg[k],goal=k===play&&!o.bad?base*duck:0;o.v+=(goal-o.v)*Math.min(1,dt*(goal<o.v?5:1.2));if(Math.abs(o.v-goal)<.002)o.v=goal;
   if(o.g)o.g.gain.value=o.v;else o.a.volume=Math.max(0,Math.min(1,o.v));
   if(goal>0&&o.a.paused&&now>(o.retry||0)){o.retry=now+1;o.a.play().catch(()=>{})}else if(goal===0&&o.v===0&&!o.a.paused)o.a.pause()}}
