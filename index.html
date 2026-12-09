@@ -139,10 +139,12 @@ canvas{position:fixed;inset:0;display:block;touch-action:none}
 #dstyles button[data-lock]{background:#eee6d2}
 #err{position:fixed;top:45%;left:16px;right:16px;text-align:center}
 #beatbox{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:30;display:flex;flex-direction:column;align-items:center;gap:12px;width:min(94vw,560px)}
-#beatbox .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;background:#fffdf6ee;border:3px solid #b48ae0;border-radius:18px;padding:10px 12px}
+#beatbox .chips{display:flex;flex-wrap:nowrap;justify-content:center;align-items:flex-end;gap:4px;width:100%;box-sizing:border-box;background:#fffdf6ee;border:3px solid #b48ae0;border-radius:18px;padding:10px 12px}
 #beatbox .c{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;min-width:34px;font:700 22px system-ui,sans-serif;color:#3a2a55;padding:4px 8px;border-radius:12px;transition:background .1s,transform .1s}
 #beatbox .c i{width:14px;height:14px;border-radius:50%;background:#c9b6ea}#beatbox .c.str i{width:26px;height:26px;background:#7a4fc0}#beatbox .c.str{font-size:26px}
-#beatbox .c.on{background:#ffe066;transform:scale(1.15)}#beatbox .c.on i{background:#ff6f91}
+#beatbox .c{min-width:max-content}@media (max-width:440px){#beatbox .c{font-size:18px;padding:4px 4px}#beatbox .c.str{font-size:21px}}
+#beatbox .c b{display:block;height:8px;border-radius:4px;background:#d9c8ef}#beatbox .c.str b{background:#b48ae0}#beatbox .c.on b{background:#ff6f91}
+#beatbox .c.on{background:#ffe066;transform:scale(1.08)}#beatbox .c.on i{background:#ff6f91}
 #beatbox .tap{font:800 30px system-ui,sans-serif;padding:16px 48px;border-radius:40px;border:4px solid #7a4fc0;background:#fff;color:#7a4fc0;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 #beatbox .tap.go{background:#ffd45c;animation:bpulse .9s infinite}#beatbox .tap:disabled{opacity:.45}@keyframes bpulse{50%{transform:scale(1.07)}}
 </style>
@@ -1071,12 +1073,13 @@ function tone(f,d=.25,v=.12,delay=0){try{ac??=new AudioContext();const o=ac.crea
 
 /* 音樂島:樂器名稱、句型和合成的樂器聲音 */
 const INST={drum:['drum','鼓'],cymbals:['cymbals','鈸'],xylophone:['xylophone','木琴'],trumpet:['trumpet','小號'],trombone:['trombone','長號'],tuba:['tuba','低音號'],horn:['French horn','法國號'],flute:['flute','長笛'],clarinet:['clarinet','豎笛'],sax:['saxophone','薩克斯風']};
-const TPL=[[['I','can','play','the','X'],[0,0,1,0,1],'.',z=>`我會演奏${z}。`],[['listen','to','the','X'],[1,0,0,1],'.',z=>`聽聽${z}的聲音。`],[['I','like','the','X'],[0,1,0,1],'.',z=>`我喜歡${z}。`],[['play','the','X'],[1,0,1],'!',z=>`來演奏${z}!`]];
-function instSnd(k,strong){try{ac??=new AudioContext();if(ac.state==='suspended')ac.resume();const t=ac.currentTime,v=strong?.34:.17,out=ac.createGain();out.gain.value=1;out.connect(ac.destination);
+const TPL=[[['I','can','play','the','X'],[0,0,1,0,1],'.',z=>`我會演奏${z}。`,[[1,1,1,1],[.5,.5,1,1],[.5,.5,1.5,.5],[1,.5,.5,2],[.5,.5,2,1]]],[['listen','to','the','X'],[1,0,0,1],'.',z=>`聽聽${z}的聲音。`,[[1,1,1],[1,.5,.5],[1.5,.5,1],[2,.5,.5],[.5,.5,2]]],[['I','like','the','X'],[0,1,0,1],'.',z=>`我喜歡${z}。`,[[1,1,1],[.5,1,.5],[.5,1.5,.5],[1,.5,.5],[.5,2,1]]],[['play','the','X'],[1,0,1],'!',z=>`來演奏${z}!`,[[1,1],[1,.5],[1.5,.5],[2,1],[.5,2]]]];
+/* 節奏難度:第 1 句平均拍,後面越來越多長短變化 */const RLV=[[0],[1],[1,2],[2,3,4],[2,3,4]];
+function instSnd(k,strong,hold){try{ac??=new AudioContext();if(ac.state==='suspended')ac.resume();const t=ac.currentTime,v=strong?.34:.17,out=ac.createGain();out.gain.value=1;out.connect(ac.destination);
  const noise=(dur,type,f,gv,dec)=>{const b=ac.createBuffer(1,ac.sampleRate*dur,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=ac.createBufferSource();s.buffer=b;const fl=ac.createBiquadFilter();fl.type=type;fl.frequency.value=f;const g=ac.createGain();g.gain.setValueAtTime(gv,t);g.gain.exponentialRampToValueAtTime(.001,t+dec);s.connect(fl).connect(g).connect(out);s.start(t);s.stop(t+dur)};
  const osc=(type,f,a,sus,rel,gv,flt,fq)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;let n=o;if(flt){const fl=ac.createBiquadFilter();fl.type='lowpass';fl.frequency.setValueAtTime(f*1.5,t);fl.frequency.linearRampToValueAtTime(f*flt,t+a+.04);fl.Q.value=fq||1;o.connect(fl);n=fl}
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(gv,t+a);g.gain.setValueAtTime(gv,t+a+sus);g.gain.exponentialRampToValueAtTime(.001,t+a+sus+rel);n.connect(g).connect(out);o.start(t);o.stop(t+a+sus+rel+.05);return o};
- const len=strong?.32:.18;
+ const len=hold?Math.max(.12,hold*.8):strong?.32:.18;
  if(k==='drum'){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(strong?140:180,t);o.frequency.exponentialRampToValueAtTime(50,t+.3);g.gain.setValueAtTime(v*2.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.4);o.connect(g).connect(out);o.start(t);o.stop(t+.45);noise(.08,'lowpass',1800,v*.8,.07)}
  else if(k==='cymbals')noise(1.2,'highpass',5000,v*1.3,strong?1:.35);
  else if(k==='xylophone'){osc('sine',strong?1046:784,.005,0,.45,v*1.3);osc('sine',(strong?1046:784)*4,.005,0,.08,v*.2)}
@@ -1154,24 +1157,25 @@ beat(q){q.total=5;const S=MU.stage,px=S[0],pz=S[1]+1.9;q.hud=()=>`🥁 第 ${Mat
  q.cam={target:new T.Vector3(px,.9,pz+.4),dist:8,yaw:0,pitch:.26};hero.position.set(px-3.7,0,pz-.1);hero.rotation.y=Math.atan2(3.7,.1);
  const BEAT=.62,box_=document.createElement('div');box_.id='beatbox';box_.innerHTML='<div class="chips"></div><button type="button" class="tap">🥁 拍!</button>';document.body.appendChild(box_);
  const chipsEl=box_.querySelector('.chips'),btn=box_.querySelector('.tap'),ped=qput(new T.Mesh(cyl(.75,.8,.25,24),flatMat(0xe8e0f0)),true);ped.position.set(px,.55,pz);
- const list=shuffle(Object.keys(INST)).slice(0,5);let inst=null,words=[],stress=[],phase='',taps=[],tries=0,timer=[];
+ const list=shuffle(Object.keys(INST)).slice(0,5);let inst=null,words=[],stress=[],dur=[],phase='',taps=[],tries=0,timer=[];
  const later=(fn,ms)=>{const id=qid;timer.push(setTimeout(()=>{if(quest&&quest.id===id)fn()},ms))},stop=()=>{timer.forEach(clearTimeout);timer=[]};
  const lit=i=>chipsEl.querySelectorAll('.c').forEach((c,j)=>c.classList.toggle('on',j===i));
- const hit=i=>{lit(i);instSnd(inst.userData.k,stress[i]);const s0=inst.userData.s;tween(.25,p=>inst.scale.setScalar(s0*(1+Math.sin(p*Math.PI)*(stress[i]?.16:.07))));until.wave=performance.now()/1000+.25};
- function demo(after){phase='demo';btn.disabled=true;words.forEach((_,i)=>later(()=>hit(i),i*BEAT*1000));later(()=>{lit(-1);after()},words.length*BEAT*1000+300)}
- function yourTurn(){phase='your';taps=[];btn.disabled=false;btn.classList.add('go');setQ(`👉 換你了!照剛剛的節奏拍 ${words.length} 下(大圓點拍用力一點)Your turn!`)}
+ const hit=i=>{lit(i);instSnd(inst.userData.k,stress[i],dur[i]*BEAT);const s0=inst.userData.s;tween(.25,p=>inst.scale.setScalar(s0*(1+Math.sin(p*Math.PI)*(stress[i]?.16:.07))));until.wave=performance.now()/1000+.25};
+ const on=i=>dur.slice(0,i).reduce((a,b)=>a+b,0);
+ function demo(after){phase='demo';btn.disabled=true;words.forEach((_,i)=>later(()=>hit(i),on(i)*BEAT*1000));later(()=>{lit(-1);after()},on(words.length)*BEAT*1000+300)}
+ function yourTurn(){phase='your';taps=[];btn.disabled=false;btn.classList.add('go');setQ(`👉 換你了!拍 ${words.length} 下,長條越長就等越久再拍下一下 Your turn!`)}
  function play(first){stop();lit(-1);btn.classList.remove('go');say(q.line);setQ(`🎧 先聽一次:${q.line}  ${q.zh}`);later(()=>demo(yourTurn),first?1500+q.line.length*55:600)}
  function round(){stop();if(inst){q.items=q.items.filter(o=>o!==inst);scene.remove(inst);dispose(inst)}
   if(q.round>=q.total){box_.remove();return endQuest(true)}
-  const k=list[q.round],[en,zh]=INST[k],tp=TPL[(Math.random()*TPL.length)|0];words=tp[0].map(w=>w==='X'?en:w);stress=tp[1];tries=0;
+  const k=list[q.round],[en,zh]=INST[k],tp=TPL[(Math.random()*TPL.length)|0],lv=RLV[Math.min(q.round,RLV.length-1)];words=tp[0].map(w=>w==='X'?en:w);stress=tp[1];dur=[...tp[4][lv[(Math.random()*lv.length)|0]],1];tries=0;
   q.line=words.join(' ').replace(/^./,c=>c.toUpperCase())+tp[2];q.zh=tp[3](zh);
   inst=qput(makeInst(k));const s=k==='flute'||k==='trombone'||k==='trumpet'?1.6:k==='clarinet'||k==='sax'?1.45:1.5;inst.userData={k,s};inst.scale.setScalar(s);inst.position.set(px,.66,pz);inst.rotation.y=k==='horn'?.4:0;q.targets=[inst];
-  chipsEl.innerHTML=words.map((w,i)=>`<span class="c${stress[i]?' str':''}"><i></i>${i?w:w.replace(/^./,c=>c.toUpperCase())}</span>`).join('');
+  chipsEl.innerHTML=words.map((w,i)=>`<span class="c${stress[i]?' str':''}" style="flex:${dur[i]} 0 ${Math.round(dur[i]*44)}px"><i></i>${i?w:w.replace(/^./,c=>c.toUpperCase())}<b style="width:100%"></b></span>`).join('');
   hud();play(true)}
  function tap(){if(phase!=='your')return;const now=performance.now()/1000;if(taps.length&&now-taps[taps.length-1]<.12)return;taps.push(now);hit(taps.length-1);
-  if(taps.length<words.length){const n=taps.length;later(()=>{if(phase==='your'&&taps.length===n){phase='';fail('太慢了,節奏斷掉了')}},2200);return}
-  phase='';btn.disabled=true;btn.classList.remove('go');const gaps=taps.slice(1).map((t,i)=>t-taps[i]),avg=gaps.reduce((a,b)=>a+b,0)/gaps.length;
-  const ok=avg>.22&&avg<1.4&&gaps.every(g=>g>avg*.5&&g<avg*1.7);
+  if(taps.length<words.length){const n=taps.length;later(()=>{if(phase==='your'&&taps.length===n){phase='';fail('太慢了,節奏斷掉了')}},Math.max(2200,dur[n-1]*BEAT*2600));return}
+  phase='';btn.disabled=true;btn.classList.remove('go');const gaps=taps.slice(1).map((t,i)=>t-taps[i]),want=dur.slice(0,-1),sc=gaps.reduce((a,b)=>a+b,0)/want.reduce((a,b)=>a+b,0);
+  /* 跟示範的長短比例比:速度可以快一點慢一點,但長的要比短的久 */const ok=sc>.3&&sc<1.3&&gaps.every((g,i)=>Math.abs(g/(sc*want[i])-1)<.3);
   later(()=>{lit(-1);if(ok){q.score++;beep(true);firework(px,3.2,pz);setQ(`🎉 拍得好棒!${q.line}  ${q.zh}`);say(q.line);hud();q.round++;later(round,2600)}else fail('節奏不太一樣')},400)}
  function fail(why){beep(false);lit(-1);if(++tries<2){setQ(`😊 ${why},再聽一次!Try again!`);later(()=>play(false),1400)}else{setQ(`沒關係!${q.line}  ${q.zh}`);say(q.line);q.round++;later(round,2600)}}
  btn.onpointerdown=e=>{e.preventDefault();tap()};const key=e=>{if(e.code==='Space'&&quest===q){e.preventDefault();tap()}};addEventListener('keydown',key);
