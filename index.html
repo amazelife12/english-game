@@ -138,6 +138,13 @@ canvas{position:fixed;inset:0;display:block;touch-action:none}
 #ptext{margin-bottom:8px}#place #pput{background:var(--gem)}#place #pput:disabled{opacity:.45;cursor:default}
 #dstyles button[data-lock]{background:#eee6d2}
 #err{position:fixed;top:45%;left:16px;right:16px;text-align:center}
+#beatbox{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:30;display:flex;flex-direction:column;align-items:center;gap:12px;width:min(94vw,560px)}
+#beatbox .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;background:#fffdf6ee;border:3px solid #b48ae0;border-radius:18px;padding:10px 12px}
+#beatbox .c{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;min-width:34px;font:700 22px system-ui,sans-serif;color:#3a2a55;padding:4px 8px;border-radius:12px;transition:background .1s,transform .1s}
+#beatbox .c i{width:14px;height:14px;border-radius:50%;background:#c9b6ea}#beatbox .c.str i{width:26px;height:26px;background:#7a4fc0}#beatbox .c.str{font-size:26px}
+#beatbox .c.on{background:#ffe066;transform:scale(1.15)}#beatbox .c.on i{background:#ff6f91}
+#beatbox .tap{font:800 30px system-ui,sans-serif;padding:16px 48px;border-radius:40px;border:4px solid #7a4fc0;background:#fff;color:#7a4fc0;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#beatbox .tap.go{background:#ffd45c;animation:bpulse .9s infinite}#beatbox .tap:disabled{opacity:.45}@keyframes bpulse{50%{transform:scale(1.07)}}
 </style>
 <div id="score" class="chip">水晶 0 / 8</div>
 <a id="home" class="chip" href="games.html">2D 小遊戲</a>
@@ -181,11 +188,11 @@ const scene=new T.Scene(),camera=new T.PerspectiveCamera(45,1,.5,500);
 /* 養成:LV 不是 0 時,加進場景的東西要到那個等級才出現 */
 let LV=0,level=1;
 /* 島嶼由孩子自己選:原本 Lv.2/4/5/6 的島,改成看 SAVE.isles 有沒有選;Lv.3 森林村還是照等級 */
-const ISLV={2:'beach',4:'peak',5:'market',6:'coral'},ISLE_SLOTS=[2,4,5,6],EASY=['beach','market','peak'],HARD=['coral'],HARD_AFTER=3;
+const ISLV={2:'beach',4:'peak',5:'market',6:'coral',7:'music'},ISLE_SLOTS=[2,4,5,6,7],EASY=['beach','market','peak','music'],HARD=['coral'],HARD_AFTER=3;
 function owned(k){return k==='forest'||!!(SAVE.isles&&SAVE.isles.includes(k))}
 function U(l){return !l||(ISLV[l]?owned(ISLV[l]):l<=level)}
 const pendingPicks=()=>ISLE_SLOTS.filter(l=>l<=level).length-(SAVE.isles||[]).length;scene.add=function(...o){if(LV)o.forEach(x=>x.userData.lv=LV);return T.Scene.prototype.add.apply(this,o)};
-const LEVELS=[[0,'小樹苗'],[30,'第一座新島'],[180,'森林村'],[320,'第二座新島'],[480,'第三座新島'],[660,'群島完成']],levelOf=v=>LEVELS.filter(l=>v>=l[0]).length;
+const LEVELS=[[0,'小樹苗'],[30,'第一座新島'],[180,'森林村'],[320,'第二座新島'],[480,'第三座新島'],[660,'第四座新島'],[880,'群島完成']],levelOf=v=>LEVELS.filter(l=>v>=l[0]).length;
 let SAVE={sun:0,gems:0,unlock:[],deco:[],done:{},rainbow:false};
 try{const v=JSON.parse(localStorage.getItem('island-save')||'null');if(v)SAVE={...SAVE,...v};else SAVE.gems=+localStorage.getItem('gems')||0}catch(e){}
 function persist(){SAVE.gems=gems;try{localStorage.setItem('island-save',JSON.stringify(SAVE))}catch(e){}}
@@ -306,6 +313,44 @@ function makeItem(kind,hex,o={}){const g=new T.Group(),m=lam(hex);m.side=T.Doubl
  else if(kind==='crown'){P(new T.CylinderGeometry(.28,.26,.2,16,1,true),0,0,0);for(let i=0;i<6;i++){const a=i/6*6.283;P(cone(.06,.16,5),Math.cos(a)*.27,.17,Math.sin(a)*.27)}}
  return g}
 
+/* 樂器模型:管樂團的樂器(銅管、木管、打擊),大約 1 單位高 */
+function makeInst(kind){const g=new T.Group(),gold=new T.MeshPhongMaterial({color:0xe8b830,emissive:0x3a2a00,specular:0xfff2c0,shininess:60,side:T.DoubleSide}),
+ silver=new T.MeshPhongMaterial({color:0xd4dae0,emissive:0x202428,specular:0xffffff,shininess:80,side:T.DoubleSide}),blk=lam(0x26262c),
+ M=(geo,mt,x,y,z,par=g)=>{const k=new T.Mesh(geo,mt);k.position.set(x,y,z);k.castShadow=true;par.add(k);return k},
+ tubeX=(x0,x1,y,z,r,mt)=>{const k=M(cyl(r,r,Math.abs(x1-x0),10),mt,(x0+x1)/2,y,z);k.rotation.z=Math.PI/2;return k},
+ bend=(R,r,mt,x,y,z,rz)=>{const k=M(new T.TorusGeometry(R,r,8,16,Math.PI),mt,x,y,z);k.rotation.z=rz;return k},
+ bell=(r0,r1,len,mt,steps=14)=>new T.LatheGeometry(Array.from({length:steps+1},(_,i)=>{const t=i/steps;return new T.Vector2(r0+(r1-r0)*Math.pow(t,3.2),t*len)}),20);
+ if(kind==='drum'){const red=lam(0xd8343a),wh=lam(0xfbf6ec);M(cyl(.5,.5,.5,28),red,0,.37,0);[.12,.62].forEach(y=>{M(cyl(.51,.51,.04,28),wh,0,y,0);M(new T.TorusGeometry(.51,.035,6,28),gold,0,y,0).rotation.x=Math.PI/2});
+  for(let i=0;i<10;i++){const a=i/10*6.283,l=M(cyl(.012,.012,.56,4),wh,Math.cos(a)*.505,.37,Math.sin(a)*.505);l.rotation.set(Math.sin(a)*.5,0,-Math.cos(a)*.5)}
+  [-1,1].forEach(k=>{const s=M(cyl(.025,.025,.7,6),lam(0xd2a56c),k*.18,.75,.1);s.rotation.set(1.25,0,k*.5);M(new T.SphereGeometry(.045,8,6),lam(0xfbf6ec),k*.33,.78,.42)});}
+ else if(kind==='cymbals'){M(cyl(.02,.02,1.1,6),silver,0,.55,0);const c=M(new T.CylinderGeometry(.06,.42,.07,28,1,true),gold,0,1.1,0);c.rotation.z=.18;M(new T.SphereGeometry(.05,8,6),gold,0,1.14,0);
+  [0,2.1,4.2].forEach(a=>{const l=M(cyl(.015,.015,.5,5),silver,Math.cos(a)*.12,.2,Math.sin(a)*.12);l.rotation.set(Math.sin(a)*.5,0,-Math.cos(a)*.5)})}
+ else if(kind==='xylophone'){const wd=lam(0x7a4a2a);[-.22,.22].forEach(z=>M(box(1.3,.06,.06),wd,0,.6,z));[[-.6,-.22],[-.6,.22],[.6,-.22],[.6,.22]].forEach(([x,z])=>M(cyl(.025,.025,.6,6),wd,x,.3,z));
+  [0xff5a5a,0xffa04a,0xffe066,0x7ed957,0x5ab4ff,0x7a7cff,0xb07ad8,0xff8fc8].forEach((c,i)=>M(box(.13,.05,.62-i*.035),lam(c),-.53+i*.152,.66,0));
+  [-1,1].forEach(k=>{const s=M(cyl(.012,.012,.45,5),wd,k*.25,.8,.35);s.rotation.set(1.1,0,k*.3);M(new T.SphereGeometry(.035,8,6),lam(0xff6f91),k*.32,.76,.52)})}
+ else if(kind==='trumpet'){const y=.55;tubeX(-.55,.2,y+.1,0,.035,gold);tubeX(-.25,.2,y-.08,0,.035,gold);bend(.09,.035,gold,.2,y+.01,0,-Math.PI/2);bend(.09,.035,gold,-.25,y+.01,0,Math.PI/2);
+  tubeX(-.65,-.55,y+.1,0,.02,silver);const b=M(bell(.035,.2,.55,gold),gold,.18,y+.1,0);b.rotation.z=-Math.PI/2;b.position.x=.2;
+  [-.08,0,.08].forEach(x=>{M(cyl(.035,.035,.28,10),gold,x,y+.03,0);M(cyl(.03,.03,.06,10),silver,x,y+.2,0)})}
+ else if(kind==='trombone'){const y=.5;tubeX(-.7,.3,y,-.05,.022,gold);tubeX(-.7,.3,y,.05,.022,gold);const u=M(new T.TorusGeometry(.05,.022,8,12,Math.PI),gold,-.7,y,0);u.rotation.set(Math.PI/2,0,Math.PI/2);
+  tubeX(-.1,.4,y+.22,0,.025,gold);bend(.11,.025,gold,.4,y+.11,0,-Math.PI/2);const b=M(bell(.025,.2,.5,gold),gold,-.1,y+.22,0);b.rotation.z=Math.PI/2;M(cyl(.015,.015,.12,6),silver,.36,y,0).rotation.z=Math.PI/2}
+ else if(kind==='tuba'){M(cyl(.16,.13,.8,16),gold,0,.55,0);const c=M(new T.TorusGeometry(.3,.09,10,24),gold,0,.5,0);
+  const b=M(bell(.16,.45,.5,gold),gold,0,.95,0);[-.08,0,.08].forEach(x=>{M(cyl(.035,.035,.24,10),gold,x+.26,.68,.12);M(cyl(.03,.03,.05,10),silver,x+.26,.82,.12)});M(cyl(.02,.02,.3,6),silver,-.3,.75,0).rotation.z=.6}
+ else if(kind==='horn'){const c=M(new T.TorusGeometry(.32,.04,8,32),gold,0,.6,0);const c2=M(new T.TorusGeometry(.22,.03,8,28),gold,0,.6,.04);
+  const b=M(bell(.04,.3,.5,gold),gold,.22,.42,0);b.rotation.z=-2.1;[-.06,0,.06].forEach(x=>M(cyl(.03,.03,.16,10),silver,x,.62,.06));M(cyl(.015,.015,.3,6),silver,-.3,.75,0).rotation.z=.9}
+ else if(kind==='sax'){const body=M(cyl(.09,.06,.75,14),gold,0,.62,0);body.rotation.z=.1;const u=M(new T.TorusGeometry(.14,.09,10,16,Math.PI),gold,.12,.25,0);u.rotation.z=Math.PI;
+  const up=M(cyl(.1,.09,.3,14),gold,.27,.38,0);const b=M(bell(.1,.2,.18,gold),gold,.27,.52,0);
+  const neck=M(new T.TorusGeometry(.08,.03,8,10,Math.PI/1.4),gold,-.1,1,0);neck.rotation.z=.3;M(cyl(.025,.015,.12,8),blk,-.18,1.02,0).rotation.z=1.2;
+  for(let i=0;i<6;i++)M(cyl(.035,.035,.02,10),lam(0xfff6e0),-.04+i*.008,.45+i*.1,.075).rotation.x=Math.PI/2}
+ else if(kind==='flute'){const f=new T.Group();f.position.y=.6;f.rotation.z=.18;g.add(f);M(cyl(.035,.035,1.5,12),silver,0,0,0,f).rotation.z=Math.PI/2;M(box(.08,.02,.05),silver,-.6,.035,0,f);
+  for(let i=0;i<7;i++)M(cyl(.025,.025,.02,10),silver,-.25+i*.11,.04,0,f)}
+ else if(kind==='clarinet'){M(cyl(.05,.05,1.05,14),blk,0,.7,0);const b=M(bell(.05,.13,.2,blk),blk,0,.03,0);M(cyl(.03,.05,.15,10),blk,0,1.29,0);M(box(.04,.08,.01),lam(0xd8c8a0),0,1.33,.03);
+  [.4,.7,1,1.18].forEach(y=>M(cyl(.056,.056,.025,14),silver,0,y,0));for(let i=0;i<6;i++)M(cyl(.018,.018,.015,8),silver,0,.35+i*.12,.052).rotation.x=Math.PI/2}
+ return g}
+/* 八分音符 ♪ */
+function makeNote(hex){const g=new T.Group(),m=lam(hex);const h=new T.Mesh(new T.SphereGeometry(.17,16,12),m);h.scale.set(1.3,.95,.75);h.rotation.z=.35;h.castShadow=true;g.add(h);
+ const s=new T.Mesh(cyl(.03,.03,.75,8),m);s.position.set(.19,.36,0);s.castShadow=true;g.add(s);
+ const f=new T.Mesh(box(.06,.32,.06),m);f.position.set(.3,.6,0);f.rotation.z=.75;f.castShadow=true;g.add(f);return g}
+
 /* ===== 群島:森林主島、陽光沙灘島、雪頂山島 ===== */
 const sandTex=tex(g=>{speck(g,6000,2,2,['#a0784022','#ffffff55','#c8a06030']);g.strokeStyle='#ffffff45';g.lineWidth=2;
  for(let i=0;i<30;i++){const y=rnd()*256;g.beginPath();g.moveTo(0,y);g.bezierCurveTo(80,y-10,170,y+10,256,y);g.stroke()}});
@@ -316,6 +361,10 @@ const ISL=[
  {key:'market',name:'果園市集島',x:-31,z:9,R:10,ph:3.1,top:0x9cc85a,lip:0x5f8f35,rock:0x8a7a68,dark:0x665a4c,tex:grassTex,vine:[0x5f8f35,0x6faa3a,0xe8a03a],sky:['#4f9a86','#ffe6bf']},
  {key:'coral',name:'珊瑚礁島',x:26,z:-22,R:10,ph:.6,top:0xf3dfa6,lip:0xe8a08e,rock:0xa08a78,dark:0x7a6a5c,tex:sandTex,vine:[0xff8fa0,0xffb070,0x5f9a35],sky:['#2a8fb8','#c6f2ea']}];
 const[FOREST,BEACH,PEAK,MARKET,CORAL]=ISL;FOREST.lv=1;BEACH.lv=2;PEAK.lv=4;MARKET.lv=5;CORAL.lv=6;
+/* 音樂島(第 5 座可選的島):地形最後才另外蓋,不影響其他島的樹和石頭位置 */
+const MUSIC={key:'music',name:'音樂島',x:-28,z:-22,R:9.5,ph:4.4,top:0x9fcf6a,lip:0x6f9a45,rock:0x8a7f94,dark:0x655c70,tex:grassTex,vine:[0xb48ae0,0xff9fc8,0x5f9a35],sky:['#6a5fa8','#f1dcff'],lv:7};
+MUSIC.edge=a=>MUSIC.R*(1+.09*Math.sin(3*a+MUSIC.ph)+.055*Math.sin(5*a+1+MUSIC.ph));
+const MU={x:-28,z:-22,stage:[-28.6,-26.2],st:[-25.4,-20.2],hero:[-31,-21.6],notes:[-32,-18.6],board:[-34.2,-20.4,.95],deco:[]};
 ISL.forEach(I=>I.edge=a=>I.R*(1+.09*Math.sin(3*a+I.ph)+.055*Math.sin(5*a+1+I.ph)));
 const islandAt=(x,z,m=0)=>ISL.find(I=>Math.hypot(x-I.x,z-I.z)<I.edge(Math.atan2(z-I.z,x-I.x))-m);
 const rimPt=(I,a,f=1)=>[I.x+Math.cos(a)*I.edge(a)*f,I.z+Math.sin(a)*I.edge(a)*f];
@@ -435,19 +484,21 @@ LV=3;HOUSES.forEach(h=>house(...h));LV=0;
 
 /* 島與島之間的橋:木吊橋一開始就能走;彩虹橋要拼字才會出現 */
 const bridges=[];
-function link(I,J,open,rb){const dx=J.x-I.x,dz=J.z-I.z,D=Math.hypot(dx,dz),d={x:dx/D,z:dz/D},n={x:-d.z,z:d.x},a=Math.atan2(dz,dx);
+function link(I,J,open,rb,piano){const dx=J.x-I.x,dz=J.z-I.z,D=Math.hypot(dx,dz),d={x:dx/D,z:dz/D},n={x:-d.z,z:d.x},a=Math.atan2(dz,dx);
  const e1=I.edge(a),e2=J.edge(a+Math.PI),A={x:I.x+d.x*(e1-1.4),z:I.z+d.z*(e1-1.4)},len=D-e1-e2+2.8;
  const B={A,d,n,len,air0:1.4,air1:len-1.4,w:2,open,fixed:open,ry:Math.atan2(d.x,d.z),planks:[]};
  B.at=(s,off=0)=>[A.x+d.x*s+n.x*off,A.z+d.z*s+n.z*off];
  const air=s=>s>B.air0&&s<B.air1,hide=(m,s)=>{if(!open&&air(s)){m.visible=false;B.planks.push(m)}};
  const cnt=Math.ceil(len/.58);
  for(let i=0;i<cnt;i++){const s=(i+.5)*len/cnt,[x,z]=B.at(s);
-  const c=rb&&air(s)?new T.Color().setHSL((s-B.air0)/(B.air1-B.air0)*.83,.75,.62).getHex():i%2?0x9b6b3c:0x8a5c31;
-  const p=add(box(B.w,.18,len/cnt*.9),c,x,.14,z);p.rotation.y=B.ry;hide(p,s)}
+  const c=piano?0xfafafa:rb&&air(s)?new T.Color().setHSL((s-B.air0)/(B.air1-B.air0)*.83,.75,.62).getHex():i%2?0x9b6b3c:0x8a5c31;
+  const p=add(box(B.w,.18,len/cnt*.9),c,x,.14,z);p.rotation.y=B.ry;hide(p,s);
+  /* 鋼琴橋:白鍵中間夾著黑鍵 */if(piano&&i<cnt-1&&[0,1,3,4,5].includes(i%7)){const[bx,bz]=B.at((i+1)*len/cnt,B.w*.22),k=add(box(B.w*.56,.12,len/cnt*.5),0x1c1c22,bx,.25,bz);k.rotation.y=B.ry}}
+  B.cnt=cnt;
  [-1,1].forEach(k=>{const[x,z]=B.at(len/2,k),r=add(box(.1,.1,len),rb?0xffffff:0x6f4a29,x,.85,z);r.rotation.y=B.ry;if(!open){r.visible=false;B.planks.push(r)}
   const m=Math.round(len/1.6);for(let i=0;i<=m;i++){const s=i*len/m,[px,pz]=B.at(s,k),p=add(box(.16,.9,.16),0x6f4a29,px,.45,pz);p.rotation.y=B.ry;hide(p,s+(i==0?.01:i==m?-.01:0))}});
  bridges.push(B);return B}
-LV=2;const woodBridge=link(FOREST,BEACH,true);LV=4;const rainbow=link(FOREST,PEAK,false,true);LV=5;const marketBridge=link(FOREST,MARKET,true);LV=6;const coralBridge=link(FOREST,CORAL,true);LV=0;rainbow.planks.forEach(p=>p.userData.gate=true);
+LV=2;const woodBridge=link(FOREST,BEACH,true);LV=4;const rainbow=link(FOREST,PEAK,false,true);LV=5;const marketBridge=link(FOREST,MARKET,true);LV=6;const coralBridge=link(FOREST,CORAL,true);LV=7;const musicBridge=link(FOREST,MUSIC,true,false,true);LV=0;rainbow.planks.forEach(p=>p.userData.gate=true);
 const bridgeAt=(x,z,m=-.1)=>bridges.find(B=>{const v=x-B.A.x,w=z-B.A.z,s=v*B.d.x+w*B.d.z,o=v*B.n.x+w*B.n.z;return s>-.2-m&&s<B.len+.2+m&&Math.abs(o)<B.w/2+m});
 const onBridge=(x,z)=>!!bridgeAt(x,z);
 const ST=rainbow.at(-1.4);
@@ -464,6 +515,9 @@ LV=6;for(const path of [[[.8,-5],[5.5,-7],coralBridge.at(-.3)],[coralBridge.at(c
  for(let i=0;i<path.length-1;i++){const[a,b]=path[i],[c,d]=path[i+1],n=Math.ceil(Math.hypot(c-a,d-b)/.6);
   for(let j=0;j<n;j++){const x=a+(c-a)*j/n,z=b+(d-b)*j/n;onPath.push([x,z]);add(box(1.3,.07,.75),(j%2)?0xe8d6a8:0xdcc795,x,.04,z,scene,false).rotation.y=Math.atan2(c-a,d-b)}}LV=0;
 
+LV=7;for(const path of [[[.8,-5],[-3,-8.4],musicBridge.at(-.3)],[musicBridge.at(musicBridge.len+.3),[MU.st[0]+.3,MU.st[1]+.6]],[[MU.st[0]-1.2,MU.st[1]+.3],[MU.notes[0]+1.6,MU.notes[1]+.4]]])
+ for(let i=0;i<path.length-1;i++){const[a,b]=path[i],[c,d]=path[i+1],n=Math.ceil(Math.hypot(c-a,d-b)/.6);
+  for(let j=0;j<n;j++){const x=a+(c-a)*j/n,z=b+(d-b)*j/n;onPath.push([x,z]);add(box(1.3,.07,.75),(j%2)?0xd9c8ef:0xc8b4e6,x,.04,z,scene,false).rotation.y=Math.atan2(c-a,d-b)}}LV=0;
 /* 柵欄 */
 LV=3;for(const [x0,z0,x1,z1] of [[4.5,11,8,7.5]]){const n=5,a=Math.atan2(x1-x0,z1-z0),len=Math.hypot(x1-x0,z1-z0);
  for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,z=z0+(z1-z0)*i/n;add(box(.16,.8,.16),0x8a5c31,x,.4,z);solid.push([x,z,.25])}
@@ -571,6 +625,51 @@ for(const[I,max,cols] of [[FOREST,2300,[0x6faa3a,0x8cc04e,0xa6cc58]],[PEAK,1000,
   for(let j=0;j<4&&used<max;j++){dummy.position.set(x+rnd()*.4-.2,0,z+rnd()*.4-.2);dummy.rotation.set(rnd()*.4-.2,rnd()*6,rnd()*.4-.2);dummy.scale.setScalar(.6+rnd()*.7);dummy.updateMatrix();
    tufts.setMatrixAt(used,dummy.matrix);tufts.setColorAt(used,shade.setHex(cols[j%3]));used++}}
 tufts.count=used;tufts.frustumCulled=false;if(I!==FOREST)tufts.userData.lv=I.lv;scene.add(tufts)}
+/* ===== 音樂島:鋼琴橋、表演舞台、樂器、五線譜看板 ===== */
+{const _sd=seed;seed=4242;LV=7;ISL.push(MUSIC);const I=MUSIC,N=64,k=I.R/20;
+ I.rings=[[1,0],[1,-1.2],[.9,-3.5*k],[.72,-6*k],[.45,-9*k],[.18,-12*k]];
+ const pts=I.rings.map(([s,y],r)=>Array.from({length:N},(_,i)=>{const a=i/N*Math.PI*2,j=r<2?1:.86+rnd()*.28,d=I.edge(a)*s*j;return new T.Vector3(I.x+Math.cos(a)*d,y+(r>1?(rnd()-.5)*1.8*k:0),I.z+Math.sin(a)*d)}));
+ const O=new T.Vector3(I.x,0,I.z),tip=new T.Vector3(I.x,-15*k,I.z),top=[],lip=[],rock=[],dark=[];
+ for(let i=0;i<N;i++){const n=(i+1)%N;top.push(O,pts[0][n],pts[0][i]);
+  for(let r=0;r<I.rings.length-1;r++){const t=r==0?lip:(i+r)%3?rock:dark;t.push(pts[r][i],pts[r][n],pts[r+1][i],pts[r][n],pts[r+1][n],pts[r+1][i])}
+  dark.push(pts[5][i],pts[5][n],tip)}
+ mesh(top,I.top,I.tex,true);mesh(lip,I.lip,I.tex);mesh(rock,I.rock,rockTex);mesh(dark,I.dark,rockTex);
+ for(let i=0;i<Math.round(I.R*7);i++){const a=rnd()*6.283,[x,z]=rimPt(I,a,1-.05/I.R);if(bridgeAt(x,z,.4))continue;const h=.5+rnd()*2.4,r=.2+rnd()*.35,kk=1-r*.45/Math.hypot(x-I.x,z-I.z),m=new T.Mesh(new T.ConeGeometry(r,h,5,1,true),vineMat(I.vine[i%3]));
+  m.position.set(I.x+(x-I.x)*kk,-h/2-.01,I.z+(z-I.z)*kk);m.rotation.x=Math.PI;m.castShadow=true;m.receiveShadow=true;scene.add(m)}
+ for(let i=0;i<Math.round(I.R*4);i++){const kk=2+i%3,a=rnd()*6.283,r=I.edge(a)*I.rings[kk][0]*.95;add(new T.DodecahedronGeometry((.5+rnd()*1.1)*I.R/20+.15,0),i%2?0x9a90a8:0x7d7590,I.x+Math.cos(a)*r,I.rings[kk][1],I.z+Math.sin(a)*r).scale.y=1.4}
+ /* 表演舞台:圓形木台+半圓形的音樂殼+一圈小燈泡 */
+ const S=MU.stage,stg=new T.Group();stg.position.set(S[0],0,S[1]);scene.add(stg);
+ add(cyl(3,3.15,.4,40),0xd2a56c,0,.2,0,stg);add(cyl(3.05,3.05,.06,40),0x9b6b3c,0,.42,0,stg,false);
+ const shell=new T.Mesh(new T.SphereGeometry(3,28,14,Math.PI,Math.PI,0,Math.PI/2),new T.MeshLambertMaterial({color:0xf6eefc,side:T.DoubleSide}));shell.position.y=.42;shell.scale.set(1,1.15,.9);shell.castShadow=true;stg.add(shell);
+ const arc=new T.Mesh(new T.TorusGeometry(3,.12,8,40,Math.PI),lam(0xb48ae0));arc.position.y=.42;arc.scale.set(1,1.15,1);stg.add(arc);
+ for(let i=0;i<=12;i++){const a=i/12*Math.PI,b=new T.Mesh(new T.SphereGeometry(.09,8,6),new T.MeshBasicMaterial({color:[0xffe066,0xff8fb0,0x7ee8fa][i%3]}));b.position.set(Math.cos(a)*3.12,.42+Math.sin(a)*3.45,.08);stg.add(b)}
+ add(box(2.2,.22,.7),0xc9965e,0,.11,3.25,stg);
+ {const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');g.fillStyle='#7a4fc0';g.beginPath();g.roundRect?g.roundRect(4,4,504,120,40):g.rect(4,4,504,120);g.fill();g.fillStyle='#fff';g.font='800 64px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('♪ MUSIC ♪',256,68);
+  const p=new T.Mesh(new T.PlaneGeometry(3,.75),new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true}));p.position.set(0,4.35,.2);stg.add(p)}
+ solid.push([S[0],S[1],3.1]);keep.push([S[0],S[1]+1,4.2],[S[0],S[1]+6,2.6],[S[0],S[1]+9.5,2.8],[-29.6,-16.9,2.2],[-27,-15,2.4]);
+ /* 台上的樂隊:鼓、鈸、木琴、低音號、譜架 */
+ [['drum',-1.7,.6,1.1,.3],['cymbals',-2.3,-.4,1.1,0],['xylophone',0,-1.3,1.1,0],['tuba',1.9,-.2,1.1,-.5],['trumpet',1.5,1.1,1,-.3]].forEach(([kd,x,z,s,ry])=>{const m=makeInst(kd);m.position.set(x,.45,z);m.scale.multiplyScalar(s);m.rotation.y+=ry;stg.add(m)});
+ /* 島上的大樂器雕像 */
+ [['trumpet',-23.6,-14.9,2,2.4],['drum',MU.x+3.6,MU.z-6,1.8,0],['sax',MU.x+5.4,MU.z-1.2,1.9,-.6],['horn',MU.x-5.2,MU.z-3.6,1.7,.9]].forEach(([kd,x,z,s,ry])=>{const m=makeInst(kd);m.position.set(x,0,z);m.scale.multiplyScalar(s);m.rotation.y+=ry;
+  const base=new T.Mesh(cyl(.8*s/1.8,.9*s/1.8,.3,16),flatMat(0xe8e0f0));base.position.set(x,.15,z);base.receiveShadow=true;scene.add(base,m);solid.push([x,z,.85*s/1.8]);keep.push([x,z,1.6])});
+ /* 五線譜看板(撿音符) */
+ const B=MU.board,bd=new T.Group();bd.position.set(B[0],0,B[1]);bd.rotation.y=B[2];scene.add(bd);MU.bd=bd;
+ [-1.6,1.6].forEach(x=>add(box(.16,2.6,.16),0x6f4a29,x,1.3,-.06,bd));
+ {const c=document.createElement('canvas');c.width=512;c.height=256;const g=c.getContext('2d');g.fillStyle='#fffdf6';g.fillRect(0,0,512,256);g.strokeStyle='#7a4fc0';g.lineWidth=12;g.strokeRect(6,6,500,244);
+  g.strokeStyle='#333';g.lineWidth=4;for(let i=0;i<5;i++){g.beginPath();g.moveTo(30,70+i*30);g.lineTo(482,70+i*30);g.stroke()}
+  g.fillStyle='#7a4fc0';g.font='800 30px system-ui,sans-serif';g.textAlign='center';g.fillText('♪ Do Re Mi Fa Sol ♪',256,42);
+  const p=new T.Mesh(new T.PlaneGeometry(3.4,1.7),new T.MeshLambertMaterial({map:new T.CanvasTexture(c)}));p.position.set(0,1.85,.04);bd.add(p);add(box(3.5,1.8,.08),0x9b6b3c,0,1.85,-.03,bd)}
+ solid.push([B[0],B[1],1.2],[B[0]+Math.cos(B[2])*1.6,B[1]-Math.sin(B[2])*1.6,.3],[B[0]-Math.cos(B[2])*1.6,B[1]+Math.sin(B[2])*1.6,.3]);keep.push([B[0],B[1],2.4],[MU.notes[0],MU.notes[1],3.4],[MU.st[0],MU.st[1],2.4],[MU.hero[0],MU.hero[1],1.4]);
+ /* 音符雕像、樹、花、小草 */
+ [[-25.9,-15.6,1.4],[-21.4,-20.4,1.2]].forEach(([x,z,s],i)=>{const n=makeNote([0xb48ae0,0xff6f91,0x5ab4ff][i]);n.position.set(x,1.1*s,z);n.scale.setScalar(s*1.6);n.rotation.y=-.3;scene.add(n);MU.deco.push(n);solid.push([x,z,.4])});
+ for(let i=0,n=0;n<7&&i<900;i++){const[x,z]=spot(I,.55,.9);if(!clear(x,z,1))continue;n++;tree(x,z,.6+rnd()*.5,rnd()<.5?'round':'pine')}
+ for(let i=0;i<90;i++){const[x,z]=spot(I,.1,.95);if(!clear(x,z,.2))continue;
+  if(i%6==0)add(new T.DodecahedronGeometry(.18+rnd()*.2,0),0x9a90a8,x,.12,z);else add(box(.14,.2,.14),i%2?0x5f9a35:[0xd9b8ff,0xffffff,0xff9fc8][i%3],x,.1,z,scene,false)}
+ const tufts=new T.InstancedMesh(blade,grassMat,900);let used=0;const cols=[0x7cb446,0x9cc85a,0xa8d070];
+ for(let i=0;i<2000&&used<900;i++){const[x,z]=spot(I,.05,.97);if(!clear(x,z,.1))continue;
+  for(let j=0;j<4&&used<900;j++){dummy.position.set(x+rnd()*.4-.2,0,z+rnd()*.4-.2);dummy.rotation.set(rnd()*.4-.2,rnd()*6,rnd()*.4-.2);dummy.scale.setScalar(.6+rnd()*.7);dummy.updateMatrix();tufts.setMatrixAt(used,dummy.matrix);tufts.setColorAt(used,shade.setHex(cols[j%3]));used++}}
+ tufts.count=used;tufts.frustumCulled=false;scene.add(tufts);
+ LV=0;seed=_sd}
 /* 依位置標記:沙灘島 Lv2、雪頂山島 Lv4 */
 scene.children.forEach(o=>{if(o.isLight||o===sun.target)return;const u=o.userData;
  if(u.lv==null){let p=o.position.clone();if(o.geometry&&p.lengthSq()<1e-6){o.geometry.computeBoundingSphere();p=o.geometry.boundingSphere.center.clone()}
@@ -594,7 +693,8 @@ const stations=[
  {game:'drop',name:'熱氣球尋寶',x:24.5,z:5,y:4.2,lv:2},
  {game:'snowman',name:'雪人穿搭',x:SPOT.snowman[0],z:SPOT.snowman[1],y:3.6,lv:4},
  {game:'market',name:'水果市集',x:MK.st[0],z:MK.st[1],y:3.6,lv:5},
- {game:'sea',name:'海邊捉迷藏',x:CO.st[0],z:CO.st[1],y:3.6,lv:6}];
+ {game:'sea',name:'海邊捉迷藏',x:CO.st[0],z:CO.st[1],y:3.6,lv:6},
+ {game:'beat',name:'節奏跟我打',x:MU.st[0],z:MU.st[1],y:3.6,lv:7}];
 stations.forEach(s=>{
  s.done=false;
  const ring=new T.Mesh(new T.TorusGeometry(1.1,.1,8,40),new T.MeshBasicMaterial({color:0xffd45c}));ring.rotation.x=Math.PI/2;ring.position.set(s.x,.12,s.z);scene.add(ring);s.ring=ring;
@@ -607,7 +707,8 @@ const chores=[
  {game:'swim',name:'🛟 撿泳圈 rings',x:SPOT.swim[0],z:SPOT.swim[1],y:2.6,lv:2,msg:'I pick up the rings!',zh:'我把泳圈撿好了'},
  {game:'snow',name:'❄️ 鏟雪 snow',x:SPOT.snow[0]+2,z:SPOT.snow[1]+1.4,y:2.6,lv:4,msg:'I shovel the snow!',zh:'我把雪鏟開了'},
  {game:'pick',name:'🍎 摘水果 pick',x:-36.9,z:10.2,y:2.6,lv:5,msg:'I pick the fruit!',zh:'我把水果摘好了'},
- {game:'feed',name:'🐟 餵魚 feed',x:SPOT.feed[0]+.4,z:SPOT.feed[1]-3.7,y:2.6,lv:6,msg:'I feed the fish!',zh:'我餵好魚了'}];
+ {game:'feed',name:'🐟 餵魚 feed',x:SPOT.feed[0]+.4,z:SPOT.feed[1]-3.7,y:2.6,lv:6,msg:'I feed the fish!',zh:'我餵好魚了'},
+ {game:'notes',name:'🎵 撿音符 notes',x:MU.notes[0]+1.6,z:MU.notes[1]+1.4,y:2.6,lv:7,msg:'I pick up the notes!',zh:'我把音符撿好了'}];
 chores.forEach(s=>{s.chore=true;s.gems=[];
  const ring=new T.Mesh(new T.TorusGeometry(1,.1,8,40),new T.MeshBasicMaterial({color:0x7ee8fa}));ring.rotation.x=Math.PI/2;ring.position.set(s.x,.12,s.z);scene.add(ring);s.ring=ring;
  s.label=sign(s.name);s.label.position.set(s.x,s.y,s.z);s.label.scale.set(3.2,.8,1)});
@@ -967,6 +1068,22 @@ function playSeq(parts,who,id){if(!parts.length||id!==voiceId)return;const[t,...
 let ac;
 function tone(f,d=.25,v=.12,delay=0){try{ac??=new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+delay;o.type='triangle';o.frequency.value=f;
  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+
+/* 音樂島:樂器名稱、句型和合成的樂器聲音 */
+const INST={drum:['drum','鼓'],cymbals:['cymbals','鈸'],xylophone:['xylophone','木琴'],trumpet:['trumpet','小號'],trombone:['trombone','長號'],tuba:['tuba','低音號'],horn:['French horn','法國號'],flute:['flute','長笛'],clarinet:['clarinet','豎笛'],sax:['saxophone','薩克斯風']};
+const TPL=[[['I','can','play','the','X'],[0,0,1,0,1],'.',z=>`我會演奏${z}。`],[['listen','to','the','X'],[1,0,0,1],'.',z=>`聽聽${z}的聲音。`],[['I','like','the','X'],[0,1,0,1],'.',z=>`我喜歡${z}。`],[['play','the','X'],[1,0,1],'!',z=>`來演奏${z}!`]];
+function instSnd(k,strong){try{ac??=new AudioContext();if(ac.state==='suspended')ac.resume();const t=ac.currentTime,v=strong?.34:.17,out=ac.createGain();out.gain.value=1;out.connect(ac.destination);
+ const noise=(dur,type,f,gv,dec)=>{const b=ac.createBuffer(1,ac.sampleRate*dur,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=ac.createBufferSource();s.buffer=b;const fl=ac.createBiquadFilter();fl.type=type;fl.frequency.value=f;const g=ac.createGain();g.gain.setValueAtTime(gv,t);g.gain.exponentialRampToValueAtTime(.001,t+dec);s.connect(fl).connect(g).connect(out);s.start(t);s.stop(t+dur)};
+ const osc=(type,f,a,sus,rel,gv,flt,fq)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;let n=o;if(flt){const fl=ac.createBiquadFilter();fl.type='lowpass';fl.frequency.setValueAtTime(f*1.5,t);fl.frequency.linearRampToValueAtTime(f*flt,t+a+.04);fl.Q.value=fq||1;o.connect(fl);n=fl}
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(gv,t+a);g.gain.setValueAtTime(gv,t+a+sus);g.gain.exponentialRampToValueAtTime(.001,t+a+sus+rel);n.connect(g).connect(out);o.start(t);o.stop(t+a+sus+rel+.05);return o};
+ const len=strong?.32:.18;
+ if(k==='drum'){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(strong?140:180,t);o.frequency.exponentialRampToValueAtTime(50,t+.3);g.gain.setValueAtTime(v*2.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.4);o.connect(g).connect(out);o.start(t);o.stop(t+.45);noise(.08,'lowpass',1800,v*.8,.07)}
+ else if(k==='cymbals')noise(1.2,'highpass',5000,v*1.3,strong?1:.35);
+ else if(k==='xylophone'){osc('sine',strong?1046:784,.005,0,.45,v*1.3);osc('sine',(strong?1046:784)*4,.005,0,.08,v*.2)}
+ else if(k==='flute'){const o=osc('sine',strong?784:659,.05,len,.15,v*1.1);const l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=5.5;lg.gain.value=6;l.connect(lg).connect(o.frequency);l.start(t);l.stop(t+.8);noise(len+.1,'bandpass',2500,v*.15,len+.1)}
+ else if(k==='clarinet')osc('square',strong?392:330,.03,len,.12,v*.6,5,2);
+ else if(k==='sax')osc('sawtooth',strong?311:262,.03,len,.12,v*.6,7,4);
+ else{const f={trumpet:[466,392],trombone:[233,196],tuba:[117,98],horn:[349,294]}[k]||[440,392];osc('sawtooth',strong?f[0]:f[1],.04,len,.14,v*(k==='tuba'?.9:.55),k==='horn'?3:6,k==='horn'?1:2)}}catch(e){}}
 const beep=good=>(good?[523,659,784]:[220,180]).forEach((f,i)=>tone(f,.2,.12,i*.1));
 const note=i=>tone(523*2**([0,2,4,5,7,9,11,12][i%8]/12),.5,.14);
 function bubble(text,sec=3){$('bubble').textContent=text;$('bubble').hidden=false;clearTimeout(bubbleTimer);bubbleTimer=setTimeout(()=>$('bubble').hidden=true,sec*1000)}
@@ -1032,6 +1149,60 @@ function reward(s,score,max){const perfect=score===max?'滿分!':'';if(s.chore||
  else bubble(s.game==='stones'?`${perfect}得到 ${gain} ☀️${gt}!彩虹橋出現了!過橋去雪頂山島,幫雪人穿衣服、找寶箱`:`${perfect}${who.name}答對 ${score} / ${max},得到 ${gain} ☀️${gt}!${nt}${nt?'左上角的黃色按鈕會告訴你下一步。':''}`,6)}
 
 const GAMES={
+/* 音樂島:節奏跟我打。先聽一句英文和節奏,再照節奏拍;大圓點是重音 */
+beat(q){q.total=5;const S=MU.stage,px=S[0],pz=S[1]+1.9;q.hud=()=>`🥁 第 ${Math.min(q.round+1,q.total)} / ${q.total} 句 · ⭐ ${q.score}`;
+ q.cam={target:new T.Vector3(px,.9,pz+.4),dist:8,yaw:0,pitch:.26};hero.position.set(px-3.7,0,pz-.1);hero.rotation.y=Math.atan2(3.7,.1);
+ const BEAT=.62,box_=document.createElement('div');box_.id='beatbox';box_.innerHTML='<div class="chips"></div><button type="button" class="tap">🥁 拍!</button>';document.body.appendChild(box_);
+ const chipsEl=box_.querySelector('.chips'),btn=box_.querySelector('.tap'),ped=qput(new T.Mesh(cyl(.75,.8,.25,24),flatMat(0xe8e0f0)),true);ped.position.set(px,.55,pz);
+ const list=shuffle(Object.keys(INST)).slice(0,5);let inst=null,words=[],stress=[],phase='',taps=[],tries=0,timer=[];
+ const later=(fn,ms)=>{const id=qid;timer.push(setTimeout(()=>{if(quest&&quest.id===id)fn()},ms))},stop=()=>{timer.forEach(clearTimeout);timer=[]};
+ const lit=i=>chipsEl.querySelectorAll('.c').forEach((c,j)=>c.classList.toggle('on',j===i));
+ const hit=i=>{lit(i);instSnd(inst.userData.k,stress[i]);const s0=inst.userData.s;tween(.25,p=>inst.scale.setScalar(s0*(1+Math.sin(p*Math.PI)*(stress[i]?.16:.07))));until.wave=performance.now()/1000+.25};
+ function demo(after){phase='demo';btn.disabled=true;words.forEach((_,i)=>later(()=>hit(i),i*BEAT*1000));later(()=>{lit(-1);after()},words.length*BEAT*1000+300)}
+ function yourTurn(){phase='your';taps=[];btn.disabled=false;btn.classList.add('go');setQ(`👉 換你了!照剛剛的節奏拍 ${words.length} 下(大圓點拍用力一點)Your turn!`)}
+ function play(first){stop();lit(-1);btn.classList.remove('go');say(q.line);setQ(`🎧 先聽一次:${q.line}  ${q.zh}`);later(()=>demo(yourTurn),first?1500+q.line.length*55:600)}
+ function round(){stop();if(inst){q.items=q.items.filter(o=>o!==inst);scene.remove(inst);dispose(inst)}
+  if(q.round>=q.total){box_.remove();return endQuest(true)}
+  const k=list[q.round],[en,zh]=INST[k],tp=TPL[(Math.random()*TPL.length)|0];words=tp[0].map(w=>w==='X'?en:w);stress=tp[1];tries=0;
+  q.line=words.join(' ').replace(/^./,c=>c.toUpperCase())+tp[2];q.zh=tp[3](zh);
+  inst=qput(makeInst(k));const s=k==='flute'||k==='trombone'||k==='trumpet'?1.6:k==='clarinet'||k==='sax'?1.45:1.5;inst.userData={k,s};inst.scale.setScalar(s);inst.position.set(px,.66,pz);inst.rotation.y=k==='horn'?.4:0;q.targets=[inst];
+  chipsEl.innerHTML=words.map((w,i)=>`<span class="c${stress[i]?' str':''}"><i></i>${i?w:w.replace(/^./,c=>c.toUpperCase())}</span>`).join('');
+  hud();play(true)}
+ function tap(){if(phase!=='your')return;const now=performance.now()/1000;if(taps.length&&now-taps[taps.length-1]<.12)return;taps.push(now);hit(taps.length-1);
+  if(taps.length<words.length){const n=taps.length;later(()=>{if(phase==='your'&&taps.length===n){phase='';fail('太慢了,節奏斷掉了')}},2200);return}
+  phase='';btn.disabled=true;btn.classList.remove('go');const gaps=taps.slice(1).map((t,i)=>t-taps[i]),avg=gaps.reduce((a,b)=>a+b,0)/gaps.length;
+  const ok=avg>.22&&avg<1.4&&gaps.every(g=>g>avg*.5&&g<avg*1.7);
+  later(()=>{lit(-1);if(ok){q.score++;beep(true);firework(px,3.2,pz);setQ(`🎉 拍得好棒!${q.line}  ${q.zh}`);say(q.line);hud();q.round++;later(round,2600)}else fail('節奏不太一樣')},400)}
+ function fail(why){beep(false);lit(-1);if(++tries<2){setQ(`😊 ${why},再聽一次!Try again!`);later(()=>play(false),1400)}else{setQ(`沒關係!${q.line}  ${q.zh}`);say(q.line);q.round++;later(round,2600)}}
+ btn.onpointerdown=e=>{e.preventDefault();tap()};const key=e=>{if(e.code==='Space'&&quest===q){e.preventDefault();tap()}};addEventListener('keydown',key);
+ q.pick=()=>tap();q.say=()=>{if(phase==='your'||phase==='')play(false)};
+ q.update=t=>{if(inst)inst.rotation.y=(inst.userData.k==='horn'?.4:0)+Math.sin(t*.8)*.25};
+ q.cleanup=()=>{stop();box_.remove();removeEventListener('keydown',key);hero.position.set(MU.st[0],0,MU.st[1]+1.4);hero.rotation.y=Math.PI};
+ round()},
+
+/* 小任務:撿音符。點音符,走過去撿,音符飛到五線譜上,數數 one, two, three... */
+notes(q){const[cx,cz]=MU.notes;q.total=5;q.hud=()=>`🎵 ${q.score} / ${q.total}`;
+ q.cam={target:new T.Vector3(cx-1.3,1.1,cz-1),dist:10.5,yaw:MU.board[2]+.15,pitch:.62};hero.position.set(cx-1.6,0,cz-1.2);hero.rotation.y=MU.board[2]+Math.PI;
+ q.say=()=>q.last&&say(q.last);
+ const vc=camera.clone(),C=q.cam,dd=C.dist*Math.max(1,.9/camera.aspect);vc.position.set(cx+Math.sin(C.yaw)*Math.cos(C.pitch)*dd,.6+Math.sin(C.pitch)*dd,cz+Math.cos(C.yaw)*Math.cos(C.pitch)*dd);vc.lookAt(C.target);vc.updateMatrixWorld();
+ const onScreen=(x,z)=>{const v=new T.Vector3(x,.6,z).project(vc);return Math.abs(v.x)<.72&&v.y>-.55&&v.y<.3};
+ const pts=[];for(let k=0;k<2500&&pts.length<5;k++){const a=Math.random()*6.283,r=1.4+Math.random()*3.4,x=cx+Math.cos(a)*r,z=cz+Math.sin(a)*r;
+  if(walkable(x,z)&&onScreen(x,z)&&!solid.some(([a2,b2,r2,l])=>U(l)&&Math.hypot(x-a2,z-b2)<r2+.9)&&Math.hypot(x-hero.position.x,z-hero.position.z)>1.4&&pts.every(([a2,b2])=>Math.hypot(x-a2,z-b2)>1.6))pts.push([x,z])}
+ const NC=[0xff5a5a,0xffa04a,0xf2c200,0x4fbf5a,0x4a8fff];
+ pts.forEach(([x,z],i)=>{const n=makeNote(NC[i]);n.position.set(x,.35,z);n.scale.setScalar(1.6);hit(n,.6,.4);n.userData={ph:i};q.targets.push(qput(n))});
+ q.total=q.targets.length;hud();setQ('點音符,走過去撿起來,放到五線譜上! Pick up the notes!');
+ const NUM=['one','two','three','four','five'];
+ q.pick=n=>{if(auto)return;const u=n.userData;q.targets=q.targets.filter(x=>x!==n);const h=hero.position,dir=Math.atan2(h.x-n.position.x,h.z-n.position.z);
+  let end=null;for(let k=0;k<48&&!end;k++){const g=dir+(k%2?1:-1)*Math.ceil(k%16/2)*.4,rr=[.75,1,1.3][k/16|0],e=[n.position.x+Math.sin(g)*rr,n.position.z+Math.cos(g)*rr];if(walkable(e[0],e[1]))end=e}
+  end=end||[n.position.x+Math.sin(dir)*.75,n.position.z+Math.cos(dir)*.75];auto=route([h.x,h.z],end);const d=routeLen([h.x,h.z],auto);
+  qlater(()=>{hero.rotation.y=Math.atan2(n.position.x-hero.position.x,n.position.z-hero.position.z);until.wave=performance.now()/1000+1.4;u.ph=null;
+   const i=q.score,goal=MU.bd.localToWorld(new T.Vector3(-1.15+i*.58,1.3+i*.13,.16)),s0=n.position.clone();
+   tween(.9,p=>{n.position.set(mixv(s0.x,goal.x,p),mixv(s0.y,goal.y,p)+Math.sin(p*Math.PI)*1.4,mixv(s0.z,goal.z,p));n.rotation.y=mixv(0,MU.board[2],p);n.scale.setScalar(mixv(1.6,.55,p))});
+   q.score++;note(i);q.last=NUM[i];say(q.last);setQ(`🎵 ${q.score} ${NUM[i]}!`);hud();
+   if(q.score===q.total)qlater(()=>{[0,1,2,3,4,4,4].forEach((k,j)=>setTimeout(()=>note(k),j*260));setQ('🎶 Do Re Mi Fa Sol! 五線譜完成了!');qlater(()=>endQuest(true),2200)},1200)},d/4.5*1000+250)};
+ q.update=t=>q.items.forEach(n=>{if(n.userData.ph!=null){n.position.y=.35+Math.abs(Math.sin(t*2.6+n.userData.ph))*.25;n.rotation.y=Math.sin(t*1.5+n.userData.ph)*.6}});
+ q.cleanup=()=>{auto=null;hero.position.set(cx+1.6,0,cz+1.4)}},
+
 /* 雪頂山島:雪人穿搭(顏色+服裝英文) */
 snowman(q){q.total=5;const kinds=[...shuffle(['hat','scarf','bow','glasses']),['hat','scarf','bow','glasses'][Math.random()*4|0]];
  const cols=COLORS.filter(c=>c[0]!=='white').map(c=>c[0]);
@@ -1364,8 +1535,9 @@ const LV_NEWS={2:'木吊橋長出來,陽光沙灘島浮上來了!過橋去玩熱
 function ovNow(){const L=ISL.filter(I=>U(I.lv));const x0=Math.min(...L.map(I=>I.x-I.R)),x1=Math.max(...L.map(I=>I.x+I.R)),z0=Math.min(...L.map(I=>I.z-I.R)),z1=Math.max(...L.map(I=>I.z+I.R));
  return[(x0+x1)/2,(z0+z1)/2,20+Math.max(x1-x0,z1-z0)*1.08]}
 const ISLE_NEWS={beach:'木吊橋長出來,陽光沙灘島浮上來了!過橋去玩熱氣球尋寶、撿泳圈',peak:'天空出現彩虹和熱氣球,雪頂山島浮上來了!到森林北邊玩彩虹石橋',
- market:'西邊長出木棧橋,果園市集島浮上來了!去水果攤賣水果給狐狸、到果樹下摘水果',coral:'森林東北邊長出木棧橋,珊瑚礁島浮上來了!去玩海邊捉迷藏(in / on / under / next to)、到潟湖餵魚'};
-const ISLE_INFO={beach:'熱氣球尋寶・撿泳圈',market:'水果市集・摘水果',peak:'🌈 彩虹石橋・雪人穿搭',coral:'海邊捉迷藏・餵魚'};
+ market:'西邊長出木棧橋,果園市集島浮上來了!去水果攤賣水果給狐狸、到果樹下摘水果',coral:'森林東北邊長出木棧橋,珊瑚礁島浮上來了!去玩海邊捉迷藏(in / on / under / next to)、到潟湖餵魚',
+ music:'森林西北邊長出鋼琴橋,音樂島浮上來了!走在橋上會彈出 Do Re Mi;去舞台玩節奏跟我打、到五線譜撿音符'};
+const ISLE_INFO={beach:'熱氣球尋寶・撿泳圈',market:'水果市集・摘水果',peak:'🌈 彩虹石橋・雪人穿搭',coral:'海邊捉迷藏・餵魚',music:'🎺 節奏跟我打・撿音符'};
 function openIslePick(){if(pendingPicks()<=0)return;const d=$('isle');let sel=null;const have=1+SAVE.isles.length;
  const list=[...EASY,...HARD].filter(k=>!owned(k));
  d.querySelector('.row').innerHTML=list.map(k=>{const hard=HARD.includes(k),lock=hard&&have<HARD_AFTER,I=ISL.find(i=>i.key===k);
@@ -1412,10 +1584,10 @@ function greet(a){const art=/^[aeiou]/.test(a.kind)?'an':'a',[zh,emo]=ANI[a.kind
  bubble(`${emo} Hi! I am ${art} ${a.kind}. 我是${zh}!`);say(`Hi! I am ${art} ${a.kind}.`,a.kind)}
 
 /* 等級變化:新東西長出來或整座島浮上來 */
-function applyLevel(anim){woodBridge.fixed=U(2);marketBridge.fixed=U(5);coralBridge.fixed=U(6);
+function applyLevel(anim){woodBridge.fixed=U(2);marketBridge.fixed=U(5);coralBridge.fixed=U(6);musicBridge.fixed=U(7);
  scene.children.forEach(o=>{const u=o.userData;if(u.lv==null)return;const show=U(u.lv)&&!(u.gate&&!rainbow.fixed);
   if(show&&!o.visible&&anim){o.visible=true;const d=Math.random()*.5;
-   if(u.lv===2||u.lv===4||u.lv===5||u.lv===6){o.position.y=u.oy-30;gtween(1.8+d,p=>o.position.y=u.oy-30*Math.pow(1-p,3))}
+   if(u.lv===2||u.lv===4||u.lv===5||u.lv===6||u.lv===7){o.position.y=u.oy-30;gtween(1.8+d,p=>o.position.y=u.oy-30*Math.pow(1-p,3))}
    else{o.scale.setScalar(.001);gtween(.7+d,p=>o.scale.copy(u.os).multiplyScalar(Math.max(.001,p<.7?p/.7*1.12:1.12-(p-.7)*.4)))}}
   else if(!anim||!show)o.visible=show});
  showMarks();
@@ -1573,7 +1745,8 @@ $('next').onclick=goGoal;
 function tickGoal(t,dt){if((goalT-=dt)<0){goalT=.8;showGoal()}
  const s=gGoal&&gGoal.s,show=!!s&&!quest&&!picking&&!dressing&&Math.hypot(s.x-hero.position.x,s.z-hero.position.z)>2.2;goalArrow.visible=show;
  if(show){goalArrow.position.set(s.x,(s.y||3.6)+1.5+Math.sin(t*4)*.3,s.z);goalArrow.rotation.y=t*1.5}}
-function tickGrowth(t,dt){bgmTick(dt);tickGoal(t,dt);{const I=islandAt(hero.position.x,hero.position.z);if(I&&I.key!==SAVE.isle&&!quest&&!picking){SAVE.isle=I.key;persist()}}
+let pianoK=-1;
+function tickGrowth(t,dt){bgmTick(dt);{const h=hero.position,B=bridgeAt(h.x,h.z);if(B===musicBridge&&!quest){const v=h.x-B.A.x,w=h.z-B.A.z,k=Math.floor((v*B.d.x+w*B.d.z)/(B.len/B.cnt));if(k!==pianoK&&k>=0&&k<B.cnt){if(pianoK>=0)note(Math.abs(k)%8);pianoK=k}}else pianoK=-1}tickGoal(t,dt);{const I=islandAt(hero.position.x,hero.position.z);if(I&&I.key!==SAVE.isle&&!quest&&!picking){SAVE.isle=I.key;persist()}}
  for(let i=gro.length-1;i>=0;i--){const a=gro[i];a.t+=dt;const p=Math.min(1,a.t/a.dur);a.fn(p);if(p>=1){gro.splice(i,1);if(a.done)a.done()}}
  decos.forEach(d=>d.g.userData.anim&&d.g.userData.anim(t));if(placing&&placing.g.userData.anim)placing.g.userData.anim(t);
  if(balloon.visible){balloon.rotation.y=t*.15;if(!gro.length)balloon.position.y=balloon.userData.oy+Math.sin(t*.7)*.6}
@@ -1607,7 +1780,7 @@ const sdP=new T.Vector3();
 
 /* 開場選角色;之後可按「換角色」 */
 /* 首頁:第一次來先選角色換裝;之後有任意門直接出發,或先換裝 */
-const DOOR={forest:['🌳','picnic','單字・拼字'],beach:['🏖️','drop','聽力尋寶'],peak:['⛄','snowman','顏色・衣服'],market:['🍎','market','數字・水果'],coral:['🐢','sea','in・on・under']};
+const DOOR={forest:['🌳','picnic','單字・拼字'],beach:['🏖️','drop','聽力尋寶'],peak:['⛄','snowman','顏色・衣服'],market:['🍎','market','數字・水果'],coral:['🐢','sea','in・on・under'],music:['🎺','beat','節奏・樂器']};
 let BACK=false,dressGo=false;try{BACK=!!localStorage.getItem('hero')||SAVE.sun>0}catch(e){}
 var streakGift=0;const dayStr=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
 const CHEER=['今天也一起來學英文吧!','你一定做得到!','慢慢來,你是最棒的!','準備好去冒險了嗎?','每天進步一點點!','祝你玩得開心!','動物朋友們都在等你喔!'];
@@ -1815,7 +1988,7 @@ function animate(t,dt){
  a.position.z=lift*.12;a.scale.y=1+lift*.15}
 /* 背景音樂:每座島各一首校歌改編;講英文時自動變小聲,玩遊戲時更小聲
    市集島、珊瑚礁島的曲子放到 music/bgm_market.mp3、music/bgm_coral.mp3 就會自動使用;還沒放之前先借用 BGM_ALT 的曲子 */
-const BGM={forest:'music/bgm_forest.mp3',beach:'music/bgm_beach.mp3',peak:'music/bgm_snow.mp3',market:'music/bgm_market.mp3',coral:'music/bgm_coral.mp3'},BGM_ALT={market:'forest',coral:'beach'},bg={};
+const BGM={forest:'music/bgm_forest.mp3',beach:'music/bgm_beach.mp3',peak:'music/bgm_snow.mp3',market:'music/bgm_market.mp3',coral:'music/bgm_coral.mp3',music:'music/bgm_music.mp3'},BGM_ALT={market:'forest',coral:'beach',music:'forest'},bg={};
 let musicOn=true;try{musicOn=localStorage.getItem('bgm-off')!=='1'}catch(e){}
 let actx=null,bgmOn=false,bgmCur='forest',duckUntil=0,winEl=null;
 function bgmStart(){if(actx&&actx.state==='suspended')actx.resume().catch(()=>{});if(bgmOn)return;bgmOn=true;
