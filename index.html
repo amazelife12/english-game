@@ -1215,7 +1215,7 @@ feed(q){const[x0,z0]=SPOT.feed;q.total=5;q.hud=()=>`🐟 ${q.score} / ${q.total}
   for(let i=0;i<5;i++){const d=qput(new T.Mesh(new T.SphereGeometry(.04,5,4),lam(0xc8903a)));d.position.set(f.position.x+(Math.random()-.5)*.4,1.6,f.position.z+(Math.random()-.5)*.4);tween(.4+i*.05,p=>d.position.y=1.6-p*1.55,()=>d.visible=false)}
   const n=++q.score;q.last=phrase(u.c,'fish');qlater(()=>{say(q.last);setQ(`🐟 ${q.last} ${phraseZh(u.c,'fish')}`);hud();if(n===q.total)qlater(()=>endQuest(true),1800)},350)};
  q.update=(t,dt)=>q.items.forEach(f=>{const u=f.userData;if(u.r==null)return;u.a+=u.sp*dt*(u.fed?.5:1);
-  f.position.x=x0+Math.cos(u.a)*u.r;f.position.z=z0+Math.sin(u.a)*u.r;f.rotation.y=-u.a+(u.sp>0?-Math.PI/2:Math.PI/2)+Math.PI;
+  f.position.x=x0+Math.cos(u.a)*u.r;f.position.z=z0+Math.sin(u.a)*u.r;f.rotation.y=-u.a+(u.sp>0?-Math.PI/2:Math.PI/2);/* 魚頭(+x)朝游的方向 */
   if(u.jump!=null){u.jump+=dt;const k=Math.min(1,u.jump/.7);f.position.y=-.14+Math.sin(k*Math.PI)*.7;f.rotation.z=Math.sin(k*Math.PI*2)*.5;if(k>=1)u.jump=null}
   else f.position.y=-.14+Math.sin(t*3+u.r*4)*.03})},
 
