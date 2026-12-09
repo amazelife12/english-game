@@ -106,6 +106,10 @@ canvas{position:fixed;inset:0;display:block;touch-action:none}
 #dcolors .lk{position:absolute;right:-6px;bottom:-6px;font-size:13px;line-height:1}
 #dsay{min-height:22px;margin:4px 0 2px;font-weight:700;font-size:17px}
 @media(orientation:landscape) and (max-height:520px){#dress{left:auto;top:0;align-items:center;width:min(440px,55%);padding:56px max(8px,env(safe-area-inset-right,0px)) 8px 0}#dtabs,#dstyles{flex-wrap:wrap}#dhead b span{display:none}}
+#next{top:calc(env(safe-area-inset-top,0px) + 112px);left:max(16px,env(safe-area-inset-left,0px));max-width:min(62%,340px);text-align:left;font-size:14px;line-height:1.35;background:#fff3b8;border:3px solid #f2b51e;cursor:pointer;animation:nb 1.8s ease-in-out infinite;transform-origin:left center}
+@keyframes nb{50%{transform:scale(1.05)}}
+#next:focus-visible{outline:3px solid var(--gem)}
+.picking #next,.placing #next,.questing #next{display:none!important}
 #swap{top:calc(env(safe-area-inset-top,0px) + 62px);left:max(16px,env(safe-area-inset-left,0px));cursor:pointer;font-size:13px}
 .picking #stick,.picking #acts,.picking #view,.picking #go,.picking #hint,.picking #swap,.questing #swap,.picking #shopbtn,.picking #music,.questing #shopbtn,
 .placing #acts,.placing #view,.placing #go,.placing #hint,.placing #swap,.placing #shopbtn,
@@ -139,6 +143,7 @@ canvas{position:fixed;inset:0;display:block;touch-action:none}
 <a id="home" class="chip" href="games.html">2D 小遊戲</a>
 <button id="view" class="chip" type="button">看群島</button>
 <div id="hint" class="chip">👆 按住畫面,松鼠會往手指的方向走!點松鼠會跟你揮手!<br>走到發光圓圈玩英語遊戲,收集 ☀️ 讓小島長大;做小任務賺 💎 買裝飾!</div>
+<button id="next" class="chip" type="button" hidden></button>
 <button id="go" class="chip big" type="button" hidden></button>
 <div id="bubble" class="chip big" role="status" hidden></div>
 <div id="isle" hidden role="dialog" aria-label="選一座新的島嶼"><h2>🎉 升級了!下一座島要蓋哪一座?</h2><p>每一座島都能學不同的英文,選你最想去的!</p><div class="row"></div><button type="button" id="isleok" disabled>先點一座島</button></div>
@@ -180,7 +185,7 @@ const ISLV={2:'beach',4:'peak',5:'market',6:'coral'},ISLE_SLOTS=[2,4,5,6],EASY=[
 function owned(k){return k==='forest'||!!(SAVE.isles&&SAVE.isles.includes(k))}
 function U(l){return !l||(ISLV[l]?owned(ISLV[l]):l<=level)}
 const pendingPicks=()=>ISLE_SLOTS.filter(l=>l<=level).length-(SAVE.isles||[]).length;scene.add=function(...o){if(LV)o.forEach(x=>x.userData.lv=LV);return T.Scene.prototype.add.apply(this,o)};
-const LEVELS=[[0,'小樹苗'],[60,'第一座新島'],[180,'森林村'],[320,'第二座新島'],[480,'第三座新島'],[660,'群島完成']],levelOf=v=>LEVELS.filter(l=>v>=l[0]).length;
+const LEVELS=[[0,'小樹苗'],[30,'第一座新島'],[180,'森林村'],[320,'第二座新島'],[480,'第三座新島'],[660,'群島完成']],levelOf=v=>LEVELS.filter(l=>v>=l[0]).length;
 let SAVE={sun:0,gems:0,unlock:[],deco:[],done:{},rainbow:false};
 try{const v=JSON.parse(localStorage.getItem('island-save')||'null');if(v)SAVE={...SAVE,...v};else SAVE.gems=+localStorage.getItem('gems')||0}catch(e){}
 function persist(){SAVE.gems=gems;try{localStorage.setItem('island-save',JSON.stringify(SAVE))}catch(e){}}
@@ -926,7 +931,7 @@ function startQuest(s){if(quest||auto||placing||act||!U(s.lv))return;
  overview=false;label();document.body.classList.add('questing');$('quest').hidden=false;$('qtitle').textContent=s.name;$('bubble').hidden=true;
  ALL.forEach(x=>{x.label.visible=false;x.gems.forEach(g=>g.visible=false)});
  GAMES[s.game](quest);yaw=quest.cam.yaw;pitch=quest.cam.pitch;zoom=1;$('qsay').focus()}
-function endQuest(finished){const q=quest;if(!q)return;setTimeout(()=>{if(!quest&&!picking&&$('isle').hidden&&pendingPicks()>0)openIslePick()},3500);clearRound();q.objs.forEach(o=>{scene.remove(o);dispose(o)});if(q.cleanup)q.cleanup();anims.length=0;
+function endQuest(finished){const q=quest;if(!q)return;goalT=.3;setTimeout(()=>{if(!quest&&!picking&&$('isle').hidden&&pendingPicks()>0)openIslePick()},3500);clearRound();q.objs.forEach(o=>{scene.remove(o);dispose(o)});if(q.cleanup)q.cleanup();anims.length=0;
  quest=null;near=null;document.body.classList.remove('questing');$('quest').hidden=true;try{speechSynthesis.cancel()}catch(e){}
  showMarks();
  if(finished)reward(q.s,q.score,q.total)}
@@ -938,15 +943,16 @@ function reward(s,score,max){const perfect=score===max?'滿分!':'';if(s.chore||
  let g=0;if(!s.done&&score/max>=.5)g+=3;
  if(score===max){SAVE.perf=SAVE.perf||{};const t=todayKey();if(SAVE.perf[s.game]!==t){SAVE.perf[s.game]=t;g+=1}}
  if(g){gems+=g;persist();showScore()}const gt=g?`、${g} 💎`:'';
- if(s.done){bubble(`${perfect}答對 ${score} / ${max},得到 ${gain} ☀️${gt}`);return}
- if(score/max<.5){bubble(`答對 ${score} / ${max},得到 ${gain} ☀️${gt}。答對一半以上就能過關打勾!`,4);return}
+ const nt=sunNeed()>0&&levelOf(SAVE.sun)===level?` 再 ${sunNeed()} ☀️ 就能蓋新島!`:'';
+ if(s.done){bubble(`${perfect}答對 ${score} / ${max},得到 ${gain} ☀️${gt}。${nt}`,5);return}
+ if(score/max<.5){bubble(`答對 ${score} / ${max},得到 ${gain} ☀️${gt}。答對一半以上就能過關打勾!${nt}`,5);return}
  s.done=true;SAVE.done[s.game]=1;persist();s.label.draw('✓ '+s.name);s.ring.material.color.set(0x8fd06a);s.gems.forEach(g=>g.visible=false);
  const n=stations.filter(x=>x.done).length;showScore();
  if(s.game==='stones'){rainbow.fixed=true;SAVE.rainbow=true;persist();rainbow.planks.forEach(p=>p.visible=true);auto=[rainbow.at(0),rainbow.at(rainbow.len+.8)]}
  else{until.wave=performance.now()/1000+3;hero.rotation.y=yaw}
  firework(hero.position.x,5,hero.position.z);
  if(n===stations.length){bubble(`全部過關!${who.name}是森林英語高手!+${g} 💎`,8);for(let i=1;i<9;i++)setTimeout(()=>firework(hero.position.x+Math.random()*10-5,5+Math.random()*4,hero.position.z+Math.random()*10-5),i*500)}
- else bubble(s.game==='stones'?`${perfect}得到 ${gain} ☀️${gt}!彩虹橋出現了!過橋去雪頂山島,幫雪人穿衣服、找寶箱`:`${perfect}${who.name}答對 ${score} / ${max},得到 ${gain} ☀️${gt}!`,4)}
+ else bubble(s.game==='stones'?`${perfect}得到 ${gain} ☀️${gt}!彩虹橋出現了!過橋去雪頂山島,幫雪人穿衣服、找寶箱`:`${perfect}${who.name}答對 ${score} / ${max},得到 ${gain} ☀️${gt}!${nt}${nt?'左上角的黃色按鈕會告訴你下一步。':''}`,6)}
 
 const GAMES={
 /* 雪頂山島:雪人穿搭(顏色+服裝英文) */
@@ -1469,7 +1475,28 @@ level=levelOf(SAVE.sun);if(SAVE.rainbow)rainbow.fixed=true;
 if(!Array.isArray(SAVE.isles)){SAVE.isles=ISLE_SLOTS.filter(l=>l<=level).map(l=>ISLV[l]);persist()}
 stations.forEach(s=>{if(SAVE.done[s.game]){s.done=true;s.label.draw('✓ '+s.name);s.ring.material.color.set(0x8fd06a)}});
 applyLevel(false);
-function tickGrowth(t,dt){bgmTick(dt);{const I=islandAt(hero.position.x,hero.position.z);if(I&&I.key!==SAVE.isle&&!quest&&!picking){SAVE.isle=I.key;persist()}}
+/* 新手導引:左上角一直顯示「下一步」,點一下會自動帶路;目標上方有黃色箭頭 */
+const goalArrow=(()=>{const g=new T.Group(),m=new T.Mesh(new T.ConeGeometry(.42,.9,4),new T.MeshBasicMaterial({color:0xffc928})),o=new T.Mesh(new T.ConeGeometry(.5,1.05,4),new T.MeshBasicMaterial({color:0x7a4a10,side:T.BackSide}));
+ m.rotation.x=o.rotation.x=Math.PI;g.add(o,m);g.visible=false;T.Scene.prototype.add.call(scene,g);return g})();
+let gGoal=null,goalT=0;
+const sunNeed=()=>level<LEVELS.length?Math.max(0,LEVELS[level][0]-SAVE.sun):0;
+function nextGoal(){if(pendingPicks()>0)return{t:'🎉 升級了!點我選一座新島',pick:1};
+ const h=hero.position,d=s=>Math.hypot(s.x-h.x,s.z-h.z),live=stations.filter(s=>U(s.lv)).sort((a,b)=>d(a)-d(b)),todo=live.filter(s=>!s.done);
+ if(todo.length)return{t:`👉 下一步:去發光圓圈「${todo[0].name}」玩英語遊戲`,s:todo[0]};
+ if(level<LEVELS.length&&live.length)return{t:`☀️ 再 ${sunNeed()} 個太陽就能蓋新島!再玩一次「${live[0].name}」`,s:live[0]};
+ return{t:'🏆 群島完成!可以重玩遊戲、做小任務賺 💎',s:null}}
+function showGoal(){gGoal=nextGoal();const b=$('next'),txt=gGoal.t+(gGoal.s||gGoal.pick?'  帶我去 ›':'');if(gGoal.pick)b.textContent='🎉 升級了!點我選一座新島';else if(b.textContent!==txt)b.textContent=txt;b.hidden=!!dressing}
+function goGoal(){if(quest||picking)return;const g=nextGoal();gGoal=g;if(g.pick){openIslePick();return}const s=g.s;if(!s)return;
+ const walkTo=()=>{const h=hero.position;if(Math.hypot(s.x-h.x,s.z-h.z)<1.8)return;let end=null;
+  for(let k=0;k<32&&!end;k++){const a=k*.785+.3,r=1+(k>>3)*.4,e=[s.x+Math.sin(a)*r,s.z+Math.cos(a)*r];if(walkable(e[0],e[1])&&!inWater(e[0],e[1],.45))end=e}
+  if(end){overview=false;label();$('hint').hidden=true;auto=route([h.x,h.z],end)}};
+ const I=islandAt(s.x,s.z),H=islandAt(hero.position.x,hero.position.z);
+ if(I&&(!H||I.key!==H.key)){goIsle(I.key);setTimeout(walkTo,700)}else walkTo()}
+$('next').onclick=goGoal;
+function tickGoal(t,dt){if((goalT-=dt)<0){goalT=.8;showGoal()}
+ const s=gGoal&&gGoal.s,show=!!s&&!quest&&!picking&&!dressing&&Math.hypot(s.x-hero.position.x,s.z-hero.position.z)>2.2;goalArrow.visible=show;
+ if(show){goalArrow.position.set(s.x,(s.y||3.6)+1.5+Math.sin(t*4)*.3,s.z);goalArrow.rotation.y=t*1.5}}
+function tickGrowth(t,dt){bgmTick(dt);tickGoal(t,dt);{const I=islandAt(hero.position.x,hero.position.z);if(I&&I.key!==SAVE.isle&&!quest&&!picking){SAVE.isle=I.key;persist()}}
  for(let i=gro.length-1;i>=0;i--){const a=gro[i];a.t+=dt;const p=Math.min(1,a.t/a.dur);a.fn(p);if(p>=1){gro.splice(i,1);if(a.done)a.done()}}
  decos.forEach(d=>d.g.userData.anim&&d.g.userData.anim(t));if(placing&&placing.g.userData.anim)placing.g.userData.anim(t);
  if(balloon.visible){balloon.rotation.y=t*.15;if(!gro.length)balloon.position.y=balloon.userData.oy+Math.sin(t*.7)*.6}
