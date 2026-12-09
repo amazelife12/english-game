@@ -373,7 +373,7 @@ const fruitN=(k,n)=>`${NUMW[n]} ${n===1?k:FRUIT[k][2]}`;
 function makeFruit(k,s=1){const g=new T.Group(),c=FRUIT[k][3],P=(geo,col,x,y,z)=>{const m=new T.Mesh(geo,lam(col));m.position.set(x,y,z);m.castShadow=true;g.add(m);return m};
  if(k==='banana'){const b=P(new T.TorusGeometry(.2,.065,6,14,2.2),c,0,.27,0);b.rotation.z=-1.1-Math.PI/2;P(cyl(.025,.025,.07,5),0x6b4a2a,.17,.2,0).rotation.z=.9}
  else if(k==='pear'){P(new T.SphereGeometry(.15,12,10),c,0,.15,0);P(new T.SphereGeometry(.1,12,10),c,0,.3,0);P(cyl(.015,.015,.1,4),0x6b4a2a,0,.42,0)}
- else if(k==='strawberry'){P(cone(.13,.26,10),c,0,.14,0).rotation.x=Math.PI;P(cone(.1,.06,6),0x3f9a4a,0,.29,0)}
+ else if(k==='strawberry'){/* 草莓:上寬下尖的胖身體、黃色小籽、一圈綠葉和小莖 */const pr=[[0,0],[.028,.02],[.066,.08],[.103,.16],[.128,.24],[.124,.3],[.096,.34],[.05,.36],[0,.362]];P(new T.LatheGeometry(pr.map(([x,y])=>new T.Vector2(x,y)),14),c,0,0,0);const rad=y=>{for(let i=1;i<pr.length;i++)if(y<=pr[i][1]){const[a0,b0]=pr[i-1],[a1,b1]=pr[i];return a0+(a1-a0)*(y-b0)/(b1-b0)}return 0};for(let i=0;i<26;i++){const y=.05+(i%6)/6*.26+(i%2)*.012,a=i*2.4,r=rad(y)+.004;P(new T.SphereGeometry(.013,5,4),0xffe27a,Math.cos(a)*r,y,Math.sin(a)*r).scale.set(1,1.4,1)}for(let i=0;i<6;i++){const a=i/6*6.283,l=P(new T.SphereGeometry(.055,8,6),0x3f9a4a,Math.cos(a)*.065,.36,Math.sin(a)*.065);l.scale.set(1.3,.22,.55);l.rotation.y=-a;l.rotation.z=-.4}P(cyl(.014,.018,.08,5),0x4f8a3a,0,.4,0)}
  else{P(new T.SphereGeometry(.16,12,10),c,0,.16,0).scale.y=k==='apple'?.92:1;P(cyl(.015,.015,.09,4),0x6b4a2a,0,.33,0);if(k==='apple')P(new T.SphereGeometry(.05,6,4),0x3f9a4a,.05,.34,0).scale.set(1.4,.4,.8)}
  g.scale.setScalar(s);return g}
 {const g=new T.Group();g.position.set(chest.x,0,chest.z);g.rotation.y=.15;scene.add(g);
