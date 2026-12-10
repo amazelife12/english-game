@@ -143,6 +143,10 @@ canvas{position:fixed;inset:0;display:block;touch-action:none}
 #beatbox .c{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;min-width:34px;font:700 22px system-ui,sans-serif;color:#3a2a55;padding:4px 8px;border-radius:12px;transition:background .1s,transform .1s}
 #beatbox .c i{width:14px;height:14px;border-radius:50%;background:#c9b6ea}#beatbox .c.str i{width:26px;height:26px;background:#7a4fc0}#beatbox .c.str{font-size:26px}
 #beatbox .c{min-width:max-content}@media (max-width:440px){#beatbox .c{font-size:18px;padding:4px 4px}#beatbox .c.str{font-size:21px}}
+#beatbox .row2{display:flex;gap:10px}#beatbox .tap.sm{padding:16px 22px}
+#beatbox .ic1{display:flex;flex-direction:column;align-items:center;padding:2px 18px}#beatbox .ic1 b{font:800 34px system-ui,sans-serif;color:#7a4fc0}#beatbox .ic1 span{font:600 17px system-ui,sans-serif;color:#4a3a66}
+#beatbox .lvl{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}#beatbox .lvl button{font:800 17px system-ui,sans-serif;border:3px solid #b48ae0;border-radius:14px;background:#fff;color:#4a2f80;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:2px}#beatbox .lvl button small{font-weight:600;font-size:13px;color:#6a5a80}#beatbox .lvl button:disabled{opacity:.45}#beatbox .lvl button:last-child:nth-child(odd){grid-column:1/3}
+#beatbox .chips.kod{gap:0;padding:8px 6px}#beatbox .k{display:flex;flex-direction:column;align-items:center;color:#3a2a55;border-radius:10px;padding-top:4px;transition:background .1s}#beatbox .k svg{display:block}#beatbox .k b{font:800 17px system-ui,sans-serif;color:#7a4fc0;white-space:nowrap}#beatbox .k.on{background:#ffe066;color:#d81b60}
 #beatbox .c b{display:block;height:8px;border-radius:4px;background:#d9c8ef}#beatbox .c.str b{background:#b48ae0}#beatbox .c.on b{background:#ff6f91}
 #beatbox .c.on{background:#ffe066;transform:scale(1.08)}#beatbox .c.on i{background:#ff6f91}
 #beatbox .tap{font:800 30px system-ui,sans-serif;padding:16px 48px;border-radius:40px;border:4px solid #7a4fc0;background:#fff;color:#7a4fc0;touch-action:manipulation;user-select:none;-webkit-user-select:none}
@@ -366,7 +370,7 @@ const[FOREST,BEACH,PEAK,MARKET,CORAL]=ISL;FOREST.lv=1;BEACH.lv=2;PEAK.lv=4;MARKE
 /* 音樂島(第 5 座可選的島):地形最後才另外蓋,不影響其他島的樹和石頭位置 */
 const MUSIC={key:'music',name:'音樂島',x:-28,z:-22,R:9.5,ph:4.4,top:0x9fcf6a,lip:0x6f9a45,rock:0x8a7f94,dark:0x655c70,tex:grassTex,vine:[0xb48ae0,0xff9fc8,0x5f9a35],sky:['#6a5fa8','#f1dcff'],lv:7};
 MUSIC.edge=a=>MUSIC.R*(1+.09*Math.sin(3*a+MUSIC.ph)+.055*Math.sin(5*a+1+MUSIC.ph));
-const MU={x:-28,z:-22,stage:[-28.6,-26.2],st:[-25.4,-20.2],hero:[-31,-21.6],notes:[-32,-18.6],board:[-34.2,-20.4,.95],deco:[]};
+const MU={x:-28,z:-22,stage:[-28.6,-26.2],st:[-25.4,-20.2],in:[-28.9,-19.9],hero:[-31,-21.6],notes:[-32,-18.6],board:[-34.2,-20.4,.95],deco:[]};
 ISL.forEach(I=>I.edge=a=>I.R*(1+.09*Math.sin(3*a+I.ph)+.055*Math.sin(5*a+1+I.ph)));
 const islandAt=(x,z,m=0)=>ISL.find(I=>Math.hypot(x-I.x,z-I.z)<I.edge(Math.atan2(z-I.z,x-I.x))-m);
 const rimPt=(I,a,f=1)=>[I.x+Math.cos(a)*I.edge(a)*f,I.z+Math.sin(a)*I.edge(a)*f];
@@ -661,7 +665,7 @@ tufts.count=used;tufts.frustumCulled=false;if(I!==FOREST)tufts.userData.lv=I.lv;
   g.strokeStyle='#333';g.lineWidth=4;for(let i=0;i<5;i++){g.beginPath();g.moveTo(30,70+i*30);g.lineTo(482,70+i*30);g.stroke()}
   g.fillStyle='#7a4fc0';g.font='800 30px system-ui,sans-serif';g.textAlign='center';g.fillText('♪ Do Re Mi Fa Sol ♪',256,42);
   const p=new T.Mesh(new T.PlaneGeometry(3.4,1.7),new T.MeshLambertMaterial({map:new T.CanvasTexture(c)}));p.position.set(0,1.85,.04);bd.add(p);add(box(3.5,1.8,.08),0x9b6b3c,0,1.85,-.03,bd)}
- solid.push([B[0],B[1],1.2],[B[0]+Math.cos(B[2])*1.6,B[1]-Math.sin(B[2])*1.6,.3],[B[0]-Math.cos(B[2])*1.6,B[1]+Math.sin(B[2])*1.6,.3]);keep.push([B[0],B[1],2.4],[MU.notes[0],MU.notes[1],3.4],[MU.st[0],MU.st[1],2.4],[MU.hero[0],MU.hero[1],1.4]);
+ solid.push([B[0],B[1],1.2],[B[0]+Math.cos(B[2])*1.6,B[1]-Math.sin(B[2])*1.6,.3],[B[0]-Math.cos(B[2])*1.6,B[1]+Math.sin(B[2])*1.6,.3]);keep.push([MU.in[0],MU.in[1],2.2],[B[0],B[1],2.4],[MU.notes[0],MU.notes[1],3.4],[MU.st[0],MU.st[1],2.4],[MU.hero[0],MU.hero[1],1.4]);
  /* 音符雕像、樹、花、小草 */
  [[-25.9,-15.6,1.4],[-21.4,-20.4,1.2]].forEach(([x,z,s],i)=>{const n=makeNote([0xb48ae0,0xff6f91,0x5ab4ff][i]);n.position.set(x,1.1*s,z);n.scale.setScalar(s*1.6);n.rotation.y=-.3;scene.add(n);MU.deco.push(n);solid.push([x,z,.4])});
  for(let i=0,n=0;n<7&&i<900;i++){const[x,z]=spot(I,.55,.9);if(!clear(x,z,1))continue;n++;tree(x,z,.6+rnd()*.5,rnd()<.5?'round':'pine')}
@@ -696,7 +700,8 @@ const stations=[
  {game:'snowman',name:'雪人穿搭',x:SPOT.snowman[0],z:SPOT.snowman[1],y:3.6,lv:4},
  {game:'market',name:'水果市集',x:MK.st[0],z:MK.st[1],y:3.6,lv:5},
  {game:'sea',name:'海邊捉迷藏',x:CO.st[0],z:CO.st[1],y:3.6,lv:6},
- {game:'beat',name:'節奏跟我打',x:MU.st[0],z:MU.st[1],y:3.6,lv:7}];
+ {game:'inst',name:'認識樂器',x:MU.in[0],z:MU.in[1],y:3.6,lv:7},
+ {game:'beat',name:'柯大宜節奏',x:MU.st[0],z:MU.st[1],y:3.6,lv:7}];
 stations.forEach(s=>{
  s.done=false;
  const ring=new T.Mesh(new T.TorusGeometry(1.1,.1,8,40),new T.MeshBasicMaterial({color:0xffd45c}));ring.rotation.x=Math.PI/2;ring.position.set(s.x,.12,s.z);scene.add(ring);s.ring=ring;
@@ -1073,8 +1078,26 @@ function tone(f,d=.25,v=.12,delay=0){try{ac??=new AudioContext();const o=ac.crea
 
 /* 音樂島:樂器名稱、句型和合成的樂器聲音 */
 const INST={drum:['drum','鼓'],cymbals:['cymbals','鈸'],xylophone:['xylophone','木琴'],trumpet:['trumpet','小號'],trombone:['trombone','長號'],tuba:['tuba','低音號'],horn:['French horn','法國號'],flute:['flute','長笛'],clarinet:['clarinet','豎笛'],sax:['saxophone','薩克斯風']};
-const TPL=[[['I','can','play','the','X'],[0,0,1,0,1],'.',z=>`我會演奏${z}。`,[[1,1,1,1],[.5,.5,1,1],[.5,.5,1.5,.5],[1,.5,.5,2],[.5,.5,2,1]]],[['listen','to','the','X'],[1,0,0,1],'.',z=>`聽聽${z}的聲音。`,[[1,1,1],[1,.5,.5],[1.5,.5,1],[2,.5,.5],[.5,.5,2]]],[['I','like','the','X'],[0,1,0,1],'.',z=>`我喜歡${z}。`,[[1,1,1],[.5,1,.5],[.5,1.5,.5],[1,.5,.5],[.5,2,1]]],[['play','the','X'],[1,0,1],'!',z=>`來演奏${z}!`,[[1,1],[1,.5],[1.5,.5],[2,1],[.5,2]]]];
-/* 節奏難度:第 1 句平均拍,後面越來越多長短變化 */const RLV=[[0],[1],[1,2],[2,3,4],[2,3,4]];
+/* 柯大宜節奏:每種節奏佔幾拍、在哪裡拍手、怎麼唸 */
+const KOD={ta:{b:1,on:[0],syl:'Ta'},titi:{b:1,on:[0,.5],syl:'Ti-ti'},z:{b:1,on:[],syl:'Z(休)'},taa:{b:2,on:[0],syl:'Ta-a'},tiri:{b:1,on:[0,.25,.5,.75],syl:'Ti-ri-ti-ri'},syn:{b:2,on:[0,.5,1.5],syl:'Ti-ta-ti'}};
+const KLV=[{name:'Ta・Ti-ti',u:['ta','titi'],nu:'titi'},{name:'加上休止符 Z',u:['ta','titi','z'],nu:'z'},{name:'加上 Ta-a(2 拍)',u:['ta','titi','z','taa'],nu:'taa'},{name:'加上 Ti-ri-ti-ri',u:['ta','titi','z','taa','tiri'],nu:'tiri'},{name:'加上切分 Ti-ta-ti',u:['ta','titi','z','taa','tiri','syn'],nu:'syn'}];
+const IFAM={drum:'打擊樂器',cymbals:'打擊樂器',xylophone:'打擊樂器',trumpet:'銅管樂器',trombone:'銅管樂器',tuba:'銅管樂器',horn:'銅管樂器',flute:'木管樂器',clarinet:'木管樂器',sax:'木管樂器'};
+function kodPattern(lv){const L=KLV[lv];for(let k=0;k<300;k++){const p=[];let b=0;while(b<4){const c=L.u.filter(u=>KOD[u].b<=4-b);const u=c[(Math.random()*c.length)|0];if(!p.length&&u==='z')continue;p.push(u);b+=KOD[u].b}
+  const taps=p.reduce((n,u)=>n+KOD[u].on.length,0);if(taps<2||(k<250&&!p.includes(L.nu))||(p.filter(u=>u==='z').length>1))continue;return p}return['ta','titi','ta','ta']}
+const kodW=(u,W)=>Math.round(KOD[u].b*W*(u==='tiri'?1.35:1));
+function kodSVG(u,W){const K=KOD[u],w=kodW(u,W),x=o=>6+o/K.b*(w-26),hd=(cx,fill)=>`<ellipse cx="${cx+8}" cy="50" rx="8" ry="5.6" transform="rotate(-20 ${cx+8} 50)" fill="${fill?'currentColor':'#fff'}" stroke="currentColor" stroke-width="2.5"/>`,st=cx=>`<line x1="${cx+15.5}" y1="48" x2="${cx+15.5}" y2="12" stroke="currentColor" stroke-width="3"/>`,
+ fl=cx=>`<path d="M${cx+15.5} 12 q11 8 7 22" fill="none" stroke="currentColor" stroke-width="3"/>`,bm=(a,b,y)=>`<rect x="${a+14}" y="${y}" width="${b-a+3}" height="6" fill="currentColor"/>`;let s='';
+ if(u==='ta')s=hd(x(0),1)+st(x(0));
+ else if(u==='taa')s=hd(x(0),0)+st(x(0));
+ else if(u==='z'){const c=w/2-6;s=`<path d="M${c} 12 l9 11 l-8 8 l9 11 q-12 -5 -7 8" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/>`}
+ else if(u==='titi'){const a=x(0),b=x(.5);s=hd(a,1)+st(a)+hd(b,1)+st(b)+bm(a,b,10)}
+ else if(u==='tiri'){const xs=K.on.map(x);s=xs.map(c=>hd(c,1)+st(c)).join('')+bm(xs[0],xs[3],10)+bm(xs[0],xs[3],19)}
+ else if(u==='syn'){const a=x(0),b=x(.5),c=x(1.5);s=hd(a,1)+st(a)+fl(a)+hd(b,1)+st(b)+hd(c,1)+st(c)+fl(c)}
+ return `<svg viewBox="0 0 ${w} 62" width="${w}" height="62">${s}</svg>`}
+/* 柯大宜唸法:audio/ta|ti|ri|taa.mp3,示範時跟著節奏唸;檔案沒有就安靜略過 */
+const SYL={ta:['ta'],titi:['ti','ti'],z:[],taa:['taa'],tiri:['ti','ri','ti','ri'],syn:['ti','ta','ti']},SYLB={};let sylLast=null;
+function sylLoad(){try{ac??=new AudioContext();for(const s of ['ta','ti','ri','taa','z'])if(!(s in SYLB)){SYLB[s]=null;fetch('audio/'+s+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(a=>ac.decodeAudioData(a)).then(b=>{SYLB[s]=b}).catch(()=>{})}}catch(e){}}
+function sylPlay(s){try{const b=SYLB[s];if(!b||!ac)return;if(ac.state==='suspended')ac.resume();const t=ac.currentTime;if(sylLast){sylLast.gain.setTargetAtTime(0,t,.012)}const n=ac.createBufferSource(),g=ac.createGain();n.buffer=b;g.gain.value=s==='z'?.6:.95;n.connect(g);g.connect(ac.destination);n.start(t,.02);sylLast=g;n.onended=()=>{if(sylLast===g)sylLast=null}}catch(e){}}
 function instSnd(k,strong,hold){try{ac??=new AudioContext();if(ac.state==='suspended')ac.resume();const t=ac.currentTime,v=strong?.34:.17,out=ac.createGain();out.gain.value=1;out.connect(ac.destination);
  const noise=(dur,type,f,gv,dec)=>{const b=ac.createBuffer(1,ac.sampleRate*dur,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=ac.createBufferSource();s.buffer=b;const fl=ac.createBiquadFilter();fl.type=type;fl.frequency.value=f;const g=ac.createGain();g.gain.setValueAtTime(gv,t);g.gain.exponentialRampToValueAtTime(.001,t+dec);s.connect(fl).connect(g).connect(out);s.start(t);s.stop(t+dur)};
  const osc=(type,f,a,sus,rel,gv,flt,fq)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;let n=o;if(flt){const fl=ac.createBiquadFilter();fl.type='lowpass';fl.frequency.setValueAtTime(f*1.5,t);fl.frequency.linearRampToValueAtTime(f*flt,t+a+.04);fl.Q.value=fq||1;o.connect(fl);n=fl}
@@ -1123,6 +1146,7 @@ function pickAt(x,y){ndc.set(x/innerWidth*2-1,-y/innerHeight*2+1);ray.setFromCam
  for(const h of ray.intersectObjects(quest.targets,true)){let o=h.object;while(o&&!quest.targets.includes(o))o=o.parent;if(o){quest.pick(o);return}}}
 
 function startQuest(s){if(quest||auto||placing||act||!U(s.lv))return;
+ if(s.game==='beat'&&!SAVE.done.inst){bubble('🎺 先去旁邊的「認識樂器」學會樂器的英文,再來挑戰柯大宜節奏!',5);return}
  for(const k in keys)keys[k]=0;joy.id=null;joy.x=joy.y=0;knob.style.transform='';
  quest={id:++qid,s,round:0,score:0,total:5,items:[],objs:[],targets:[],update(){},pick(){},say(){}};
  overview=false;label();document.body.classList.add('questing');$('quest').hidden=false;$('qtitle').textContent=s.name;$('bubble').hidden=true;
@@ -1152,37 +1176,76 @@ function reward(s,score,max){const perfect=score===max?'滿分!':'';if(s.chore||
  else bubble(s.game==='stones'?`${perfect}得到 ${gain} ☀️${gt}!彩虹橋出現了!過橋去雪頂山島,幫雪人穿衣服、找寶箱`:`${perfect}${who.name}答對 ${score} / ${max},得到 ${gain} ☀️${gt}!${nt}${nt?'左上角的黃色按鈕會告訴你下一步。':''}`,6)}
 
 const GAMES={
-/* 音樂島:節奏跟我打。先聽一句英文和節奏,再照節奏拍;大圓點是重音 */
-beat(q){q.total=5;const S=MU.stage,px=S[0],pz=S[1]+1.9;q.hud=()=>`🥁 第 ${Math.min(q.round+1,q.total)} / ${q.total} 句 · ⭐ ${q.score}`;
+/* 音樂島 1:認識樂器。先一個一個介紹 10 種樂器(英文+聲音),再考 5 題「Play the ...!」 */
+inst(q){q.total=5;const S=MU.stage,px=S[0],pz=S[1]+1.9;let phase='learn',li=0,shown=[],ans=null,miss=false;
+ q.hud=()=>phase==='learn'?`🎺 認識樂器 ${li+1} / 10`:`🎺 第 ${Math.min(q.round+1,q.total)} / ${q.total} 題 · ⭐ ${q.score}`;
+ q.cam={target:new T.Vector3(px,1,pz+.3),dist:8,yaw:0,pitch:.26};hero.position.set(px-3.7,0,pz-.1);hero.rotation.y=Math.atan2(3.7,.1);
+ const box_=document.createElement('div');box_.id='beatbox';box_.innerHTML='<div class="chips icard"></div><div class="row2"><button type="button" class="tap sm prev">◀</button><button type="button" class="tap go next">下一個 ▶</button></div>';document.body.appendChild(box_);
+ const cardEl=box_.querySelector('.icard'),nb=box_.querySelector('.next'),pb=box_.querySelector('.prev'),keys=Object.keys(INST),order=['trumpet','trombone','tuba','horn','flute','clarinet','sax','drum','cymbals','xylophone'];
+ const scale=k=>k==='flute'||k==='trombone'||k==='trumpet'?1.6:k==='clarinet'||k==='sax'?1.45:1.5;
+ const put=(k,x)=>{const m=qput(makeInst(k));m.userData={k,s:scale(k),x};m.scale.setScalar(scale(k));m.position.set(x,.5,pz);m.rotation.y=k==='horn'?.4:0;shown.push(m);return m};
+ const clear=()=>{shown.forEach(m=>{q.items=q.items.filter(o=>o!==m);scene.remove(m);dispose(m)});shown=[];q.targets=[]};
+ const bounce=m=>{const s0=m.userData.s;tween(.35,p=>m.scale.setScalar(s0*(1+Math.sin(p*Math.PI)*.15)))};
+ const play3=k=>[0,1,2].forEach(i=>setTimeout(()=>instSnd(k,i!==1,i===2?.5:0),i*330));
+ function learn(){clear();const k=order[li],[en,zh]=INST[k],m=put(k,px);q.targets=[m];
+  cardEl.innerHTML=`<div class="ic1"><b>${en}</b><span>${zh}・${IFAM[k]}</span></div>`;pb.disabled=li===0;nb.textContent=li<9?'下一個 ▶':'開始考考你 ▶';
+  setQ(`🎺 ${en} = ${zh}(點樂器可以再聽一次)`);hud();q.last=`I can play the ${en}.`;say(q.last);setTimeout(()=>{if(quest===q&&phase==='learn'&&shown[0]===m){play3(k);bounce(m)}},1700)}
+ nb.onclick=()=>{if(phase!=='learn')return;if(li<9){li++;learn()}else startQuiz()};pb.onclick=()=>{if(phase==='learn'&&li>0){li--;learn()}};
+ const pool=shuffle(keys.slice());
+ function startQuiz(){phase='quiz';box_.querySelector('.row2').remove();round()}
+ function round(){clear();if(q.round>=q.total){box_.remove();return endQuest(true)}
+  ans=pool[q.round%pool.length];miss=false;const opts=shuffle([ans,...shuffle(keys.filter(k=>k!==ans)).slice(0,2)]);
+  opts.forEach((k,i)=>q.targets.push(put(k,px+(i-1)*2.1)));
+  cardEl.innerHTML=`<div class="ic1"><b>🎧 Play the ...?</b><span>聽英文,點出那一種樂器</span></div>`;q.last=`Play the ${INST[ans][0]}!`;hud();setQ('🎧 聽英文,點對的樂器! '+q.last);say(q.last)}
+ q.pick=m=>{const k=m.userData.k;if(phase==='learn'){play3(k);bounce(m);return}if(!ans)return;
+  if(k===ans){if(!miss)q.score++;const a=ans;ans=null;q.targets=[];play3(k);bounce(m);beep(true);firework(m.position.x,3,pz);setQ(`✅ ${INST[a][0]} = ${INST[a][1]}`);hud();q.round++;qlater(round,2400)}
+  else{miss=true;play3(k);bounce(m);beep(false);setQ(`這是 ${INST[k][0]}(${INST[k][1]}),再聽一次!`);qlater(()=>say(q.last),1300)}};
+ q.say=()=>q.last&&say(q.last);q.update=t=>shown.forEach((m,i)=>m.rotation.y=(m.userData.k==='horn'?.4:0)+Math.sin(t*.8+i)*.25);
+ q.cleanup=()=>{box_.remove();hero.position.set(MU.in[0],0,MU.in[1]+1.4);hero.rotation.y=Math.PI};
+ learn()},
+
+/* 音樂島 2:柯大宜節奏。先數 4 拍,聽樂器示範,再跟著節拍器拍手;分 5 級 */
+beat(q){q.total=5;sylLoad();const S=MU.stage,px=S[0],pz=S[1]+1.9,BEAT=.72,W=Math.min(76,Math.floor((Math.min(innerWidth,560)-50)/4.6));
+ q.hud=()=>lv<0?'🥁 選一級':`🥁 第 ${lv+1} 級・第 ${Math.min(q.round+1,q.total)} / ${q.total} 題 · ⭐ ${q.score}`;
  q.cam={target:new T.Vector3(px,.9,pz+.4),dist:8,yaw:0,pitch:.26};hero.position.set(px-3.7,0,pz-.1);hero.rotation.y=Math.atan2(3.7,.1);
- const BEAT=.62,box_=document.createElement('div');box_.id='beatbox';box_.innerHTML='<div class="chips"></div><button type="button" class="tap">🥁 拍!</button>';document.body.appendChild(box_);
+ const box_=document.createElement('div');box_.id='beatbox';box_.innerHTML='<div class="chips kod"></div><button type="button" class="tap">👆 點這裡</button>';document.body.appendChild(box_);
  const chipsEl=box_.querySelector('.chips'),btn=box_.querySelector('.tap'),ped=qput(new T.Mesh(cyl(.75,.8,.25,24),flatMat(0xe8e0f0)),true);ped.position.set(px,.55,pz);
- const list=shuffle(Object.keys(INST)).slice(0,5);let inst=null,words=[],stress=[],dur=[],phase='',taps=[],tries=0,timer=[];
+ const ilist=shuffle(Object.keys(INST));let lv=-1,inst=null,pat=[],ons=[],phase='',taps=[],t0=0,tries=0,timer=[];
  const later=(fn,ms)=>{const id=qid;timer.push(setTimeout(()=>{if(quest&&quest.id===id)fn()},ms))},stop=()=>{timer.forEach(clearTimeout);timer=[]};
- const lit=i=>chipsEl.querySelectorAll('.c').forEach((c,j)=>c.classList.toggle('on',j===i));
- const hit=i=>{lit(i);instSnd(inst.userData.k,stress[i],dur[i]*BEAT);const s0=inst.userData.s;tween(.25,p=>inst.scale.setScalar(s0*(1+Math.sin(p*Math.PI)*(stress[i]?.16:.07))));until.wave=performance.now()/1000+.25};
- const on=i=>dur.slice(0,i).reduce((a,b)=>a+b,0);
- function demo(after){phase='demo';btn.disabled=true;words.forEach((_,i)=>later(()=>hit(i),on(i)*BEAT*1000));later(()=>{lit(-1);after()},on(words.length)*BEAT*1000+300)}
- function yourTurn(){phase='your';taps=[];btn.disabled=false;btn.classList.add('go');setQ(`👉 換你了!拍 ${words.length} 下,長條越長就等越久再拍下一下 Your turn!`)}
- function play(first){stop();lit(-1);btn.classList.remove('go');say(q.line);setQ(`🎧 先聽一次:${q.line}  ${q.zh}`);later(()=>demo(yourTurn),first?1500+q.line.length*55:600)}
- function round(){stop();if(inst){q.items=q.items.filter(o=>o!==inst);scene.remove(inst);dispose(inst)}
-  if(q.round>=q.total){box_.remove();return endQuest(true)}
-  const k=list[q.round],[en,zh]=INST[k],tp=TPL[(Math.random()*TPL.length)|0],lv=RLV[Math.min(q.round,RLV.length-1)];words=tp[0].map(w=>w==='X'?en:w);stress=tp[1];dur=[...tp[4][lv[(Math.random()*lv.length)|0]],1];tries=0;
-  q.line=words.join(' ').replace(/^./,c=>c.toUpperCase())+tp[2];q.zh=tp[3](zh);
-  inst=qput(makeInst(k));const s=k==='flute'||k==='trombone'||k==='trumpet'?1.6:k==='clarinet'||k==='sax'?1.45:1.5;inst.userData={k,s};inst.scale.setScalar(s);inst.position.set(px,.66,pz);inst.rotation.y=k==='horn'?.4:0;q.targets=[inst];
-  chipsEl.innerHTML=words.map((w,i)=>`<span class="c${stress[i]?' str':''}" style="flex:${dur[i]} 0 ${Math.round(dur[i]*44)}px"><i></i>${i?w:w.replace(/^./,c=>c.toUpperCase())}<b style="width:100%"></b></span>`).join('');
-  hud();play(true)}
- function tap(){if(phase!=='your')return;const now=performance.now()/1000;if(taps.length&&now-taps[taps.length-1]<.12)return;taps.push(now);hit(taps.length-1);
-  if(taps.length<words.length){const n=taps.length;later(()=>{if(phase==='your'&&taps.length===n){phase='';fail('太慢了,節奏斷掉了')}},Math.max(2200,dur[n-1]*BEAT*2600));return}
-  phase='';btn.disabled=true;btn.classList.remove('go');const gaps=taps.slice(1).map((t,i)=>t-taps[i]),want=dur.slice(0,-1),sc=gaps.reduce((a,b)=>a+b,0)/want.reduce((a,b)=>a+b,0);
-  /* 跟示範的長短比例比:速度可以快一點慢一點,但長的要比短的久 */const ok=sc>.3&&sc<1.3&&gaps.every((g,i)=>Math.abs(g/(sc*want[i])-1)<.3);
-  later(()=>{lit(-1);if(ok){q.score++;beep(true);firework(px,3.2,pz);setQ(`🎉 拍得好棒!${q.line}  ${q.zh}`);say(q.line);hud();q.round++;later(round,2600)}else fail('節奏不太一樣')},400)}
- function fail(why){beep(false);lit(-1);if(++tries<2){setQ(`😊 ${why},再聽一次!Try again!`);later(()=>play(false),1400)}else{setQ(`沒關係!${q.line}  ${q.zh}`);say(q.line);q.round++;later(round,2600)}}
+ const lit=i=>chipsEl.querySelectorAll('.k').forEach((c,j)=>c.classList.toggle('on',j===i));
+ const tick=(i,soft)=>tone(i%4?880:1320,.05,soft?.035:.09);
+ const bump=big=>{if(!inst)return;const s0=inst.userData.s;tween(.2,p=>inst.scale.setScalar(s0*(1+Math.sin(p*Math.PI)*(big?.14:.07))))};
+ /* 選級數 */
+ const top=Math.min(KLV.length,SAVE.kod||1);
+ chipsEl.innerHTML='<div class="lvl">'+KLV.map((L,i)=>`<button type="button" data-l="${i}"${i>=top?' disabled':''}>${i>=top?'🔒':'⭐'.repeat(i+1)} 第 ${i+1} 級<small>${L.name}</small></button>`).join('')+'</div>';btn.hidden=true;
+ setQ('🥁 柯大宜節奏:選一級開始!用手指點按鈕:Ta 點 1 下(1 拍),Ti-ti 在 1 拍裡點 2 下');hud();
+ chipsEl.querySelectorAll('.lvl button').forEach(b=>b.onclick=()=>{lv=+b.dataset.l;btn.hidden=false;round()});
+ function draw(){chipsEl.innerHTML=pat.map(u=>`<span class="k" style="width:${kodW(u,W)}px">${kodSVG(u,W)}<b>${KOD[u].syl}</b></span>`).join('')}
+ /* 示範:數 4 拍 → 樂器照節奏演奏,同時亮出現在的節奏 */
+ function demo(after){phase='demo';btn.disabled=true;btn.classList.remove('go');const B=BEAT*1000;
+  for(let i=0;i<4;i++)later(()=>{tick(i);setQ(`🎧 先聽:${['1','2','3','4'][i]}…`)},i*B);
+  let b=0;pat.forEach((u,j)=>{const K=KOD[u];later(()=>{lit(j);if(u==='z')sylPlay('z')},(4+b)*B);K.on.forEach((o,m)=>later(()=>{instSnd(inst.userData.k,o===0,u==='taa'?BEAT*1.8:K.on.length>2?.12:0);sylPlay(SYL[u][m]);bump(o===0)},(4+b+o)*B));b+=K.b});
+  for(let i=0;i<4;i++)later(()=>tick(i,1),(4+i)*B);later(()=>{lit(-1);after()},(8+.3)*B)}
+ /* 換你:數 4 拍後跟著節拍器拍手 */
+ function yourTurn(){phase='count';taps=[];const B=BEAT*1000;btn.disabled=false;btn.classList.add('go');
+  for(let i=0;i<4;i++)later(()=>{tick(i);setQ(`👉 換你了!${['預備 1','2','3','4'][i]}…`)},i*B);
+  later(()=>{phase='your';t0=performance.now()/1000;setQ('👆 開始!照著上面的節奏點按鈕');let b=0;pat.forEach((u,j)=>{later(()=>lit(j),b*B);b+=KOD[u].b});for(let i=0;i<4;i++)later(()=>tick(i,1),i*B);later(judge,(4+.6)*B)},4*B-60)}
+ function judge(){if(phase!=='your')return;phase='';btn.disabled=true;btn.classList.remove('go');lit(-1);
+  let ok=taps.length===ons.length;if(ok){const d=taps.map((t,i)=>t-t0-ons[i]*BEAT),off=d.slice().sort((a,b)=>a-b)[d.length>>1],tol=lv>=3?.13:.17;ok=Math.abs(off)<.35&&d.every(x=>Math.abs(x-off)<tol)}
+  if(ok){q.score++;beep(true);firework(px,3.2,pz);setQ(`🎉 點得好準!${pat.map(u=>KOD[u].syl).join(' ')}`);hud();q.round++;later(round,2200)}
+  else{beep(false);const why=taps.length<ons.length?`少點了 ${ons.length-taps.length} 下`:taps.length>ons.length?`多點了 ${taps.length-ons.length} 下`:'有幾下太早或太晚';
+   if(++tries<2){setQ(`😊 ${why},再聽一次!Try again!`);later(()=>demo(yourTurn),1500)}else{setQ(`沒關係!答案是 ${pat.map(u=>KOD[u].syl).join(' ')}`);q.round++;later(round,2400)}}}
+ function round(){stop();if(inst){q.items=q.items.filter(o=>o!==inst);scene.remove(inst);dispose(inst);inst=null}
+  if(q.round>=q.total){const up=q.score>=4&&lv+1===top&&top<KLV.length;if(up){SAVE.kod=top+1;persist();setTimeout(()=>bubble(`🔓 解鎖第 ${top+1} 級:${KLV[top].name}!`,5),5600)}box_.remove();return endQuest(true)}
+  const k=ilist[q.round%ilist.length];inst=qput(makeInst(k));const s=k==='flute'||k==='trombone'||k==='trumpet'?1.6:k==='clarinet'||k==='sax'?1.45:1.5;inst.userData={k,s};inst.scale.setScalar(s);inst.position.set(px,.66,pz);inst.rotation.y=k==='horn'?.4:0;q.targets=[inst];
+  pat=kodPattern(lv);ons=[];let b=0;pat.forEach(u=>{KOD[u].on.forEach(o=>ons.push(b+o));b+=KOD[u].b});tries=0;draw();hud();
+  setQ(`🎧 ${INST[k][0]} 要演奏這個節奏,先聽一次`);later(()=>demo(yourTurn),900)}
+ function tap(){if(phase!=='your'){if(phase==='count'){taps=[];}return}const now=performance.now()/1000;if(taps.length&&now-taps[taps.length-1]<.07)return;taps.push(now);instSnd(inst.userData.k,true,0);bump(true);until.wave=now+.25;
+  if(taps.length===ons.length)later(judge,500)}
  btn.onpointerdown=e=>{e.preventDefault();tap()};const key=e=>{if(e.code==='Space'&&quest===q){e.preventDefault();tap()}};addEventListener('keydown',key);
- q.pick=()=>tap();q.say=()=>{if(phase==='your'||phase==='')play(false)};
+ q.pick=()=>tap();q.say=()=>{if(lv>=0&&(phase==='your'||phase===''||phase==='count')){stop();demo(yourTurn)}};
  q.update=t=>{if(inst)inst.rotation.y=(inst.userData.k==='horn'?.4:0)+Math.sin(t*.8)*.25};
- q.cleanup=()=>{stop();box_.remove();removeEventListener('keydown',key);hero.position.set(MU.st[0],0,MU.st[1]+1.4);hero.rotation.y=Math.PI};
- round()},
+ q.cleanup=()=>{stop();box_.remove();removeEventListener('keydown',key);hero.position.set(MU.st[0],0,MU.st[1]+1.4);hero.rotation.y=Math.PI}},
 
 /* 小任務:撿音符。點音符,走過去撿,音符飛到五線譜上,數數 one, two, three... */
 notes(q){const[cx,cz]=MU.notes;q.total=5;q.hud=()=>`🎵 ${q.score} / ${q.total}`;
@@ -1540,8 +1603,8 @@ function ovNow(){const L=ISL.filter(I=>U(I.lv));const x0=Math.min(...L.map(I=>I.
  return[(x0+x1)/2,(z0+z1)/2,20+Math.max(x1-x0,z1-z0)*1.08]}
 const ISLE_NEWS={beach:'木吊橋長出來,陽光沙灘島浮上來了!過橋去玩熱氣球尋寶、撿泳圈',peak:'天空出現彩虹和熱氣球,雪頂山島浮上來了!到森林北邊玩彩虹石橋',
  market:'西邊長出木棧橋,果園市集島浮上來了!去水果攤賣水果給狐狸、到果樹下摘水果',coral:'森林東北邊長出木棧橋,珊瑚礁島浮上來了!去玩海邊捉迷藏(in / on / under / next to)、到潟湖餵魚',
- music:'森林西北邊長出鋼琴橋,音樂島浮上來了!走在橋上會彈出 Do Re Mi;去舞台玩節奏跟我打、到五線譜撿音符'};
-const ISLE_INFO={beach:'熱氣球尋寶・撿泳圈',market:'水果市集・摘水果',peak:'🌈 彩虹石橋・雪人穿搭',coral:'海邊捉迷藏・餵魚',music:'🎺 節奏跟我打・撿音符'};
+ music:'森林西北邊長出鋼琴橋,音樂島浮上來了!走在橋上會彈出 Do Re Mi;先到舞台前「認識樂器」,再挑戰「柯大宜節奏」、到五線譜撿音符'};
+const ISLE_INFO={beach:'熱氣球尋寶・撿泳圈',market:'水果市集・摘水果',peak:'🌈 彩虹石橋・雪人穿搭',coral:'海邊捉迷藏・餵魚',music:'🎺 認識樂器・柯大宜節奏・撿音符'};
 function openIslePick(){if(pendingPicks()<=0)return;const d=$('isle');let sel=null;const have=1+SAVE.isles.length;
  const list=[...EASY,...HARD].filter(k=>!owned(k));
  d.querySelector('.row').innerHTML=list.map(k=>{const hard=HARD.includes(k),lock=hard&&have<HARD_AFTER,I=ISL.find(i=>i.key===k);
@@ -1734,7 +1797,7 @@ const goalArrow=(()=>{const g=new T.Group(),m=new T.Mesh(new T.ConeGeometry(.42,
 let gGoal=null,goalT=0;
 const sunNeed=()=>level<LEVELS.length?Math.max(0,LEVELS[level][0]-SAVE.sun):0;
 function nextGoal(){if(pendingPicks()>0)return{t:'🎉 升級了!點我選一座新島',pick:1};
- const h=hero.position,d=s=>Math.hypot(s.x-h.x,s.z-h.z),live=stations.filter(s=>U(s.lv)).sort((a,b)=>d(a)-d(b)),todo=live.filter(s=>!s.done);
+ const h=hero.position,d=s=>Math.hypot(s.x-h.x,s.z-h.z),live=stations.filter(s=>U(s.lv)).sort((a,b)=>d(a)-d(b)),todo=live.filter(s=>!s.done&&!(s.game==='beat'&&!SAVE.done.inst));
  if(todo.length)return{t:`👉 下一步:去發光圓圈「${todo[0].name}」玩英語遊戲`,s:todo[0]};
  if(level<LEVELS.length&&live.length)return{t:`☀️ 再 ${sunNeed()} 個太陽就能蓋新島!再玩一次「${live[0].name}」`,s:live[0]};
  return{t:'🏆 群島完成!可以重玩遊戲、做小任務賺 💎',s:null}}
@@ -1784,7 +1847,7 @@ const sdP=new T.Vector3();
 
 /* 開場選角色;之後可按「換角色」 */
 /* 首頁:第一次來先選角色換裝;之後有任意門直接出發,或先換裝 */
-const DOOR={forest:['🌳','picnic','單字・拼字'],beach:['🏖️','drop','聽力尋寶'],peak:['⛄','snowman','顏色・衣服'],market:['🍎','market','數字・水果'],coral:['🐢','sea','in・on・under'],music:['🎺','beat','節奏・樂器']};
+const DOOR={forest:['🌳','picnic','單字・拼字'],beach:['🏖️','drop','聽力尋寶'],peak:['⛄','snowman','顏色・衣服'],market:['🍎','market','數字・水果'],coral:['🐢','sea','in・on・under'],music:['🎺','inst','樂器・柯大宜節奏']};
 let BACK=false,dressGo=false;try{BACK=!!localStorage.getItem('hero')||SAVE.sun>0}catch(e){}
 var streakGift=0;const dayStr=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
 const CHEER=['今天也一起來學英文吧!','你一定做得到!','慢慢來,你是最棒的!','準備好去冒險了嗎?','每天進步一點點!','祝你玩得開心!','動物朋友們都在等你喔!'];
