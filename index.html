@@ -1213,6 +1213,7 @@ beat(q){q.total=5;sylLoad();const S=MU.stage,px=S[0],pz=S[1]+1.9,BEAT=.72,W=Math
  const ilist=shuffle(Object.keys(INST));let lv=-1,inst=null,pat=[],ons=[],phase='',taps=[],t0=0,tries=0,timer=[];
  const later=(fn,ms)=>{const id=qid;timer.push(setTimeout(()=>{if(quest&&quest.id===id)fn()},ms))},stop=()=>{timer.forEach(clearTimeout);timer=[]};
  const lit=i=>chipsEl.querySelectorAll('.k').forEach((c,j)=>c.classList.toggle('on',j===i));
+ const dots=n=>{const d=chipsEl.querySelector('.cd .d');if(d)d.innerHTML='<i></i>'.repeat(n)};
  const cd=i=>chipsEl.querySelectorAll('.cd i').forEach((d,j)=>{d.classList.toggle('on',j===i);d.classList.toggle('past',j<i)});
  const tick=(i,soft)=>tone(i%4?880:1320,.05,soft?.035:.09);
  const bump=big=>{if(!inst)return;const s0=inst.userData.s;tween(.2,p=>inst.scale.setScalar(s0*(1+Math.sin(p*Math.PI)*(big?.14:.07))))};
@@ -1224,13 +1225,13 @@ beat(q){q.total=5;sylLoad();const S=MU.stage,px=S[0],pz=S[1]+1.9,BEAT=.72,W=Math
  function draw(){chipsEl.innerHTML='<span class="cd"><span class="d"><i></i><i></i><i></i><i></i></span><b>預備</b></span>'+pat.map(u=>`<span class="k" style="width:${kodW(u,W)}px">${kodSVG(u,W)}<b>${KOD[u].syl}</b></span>`).join('')}
  /* 示範:數 4 拍 → 樂器照節奏演奏,同時亮出現在的節奏 */
  function demo(after){phase='demo';btn.disabled=true;btn.classList.remove('go');const B=BEAT*1000;
-  setQ('🎧 先聽老師示範:圓點數完 4 下就開始');cd(-1);for(let i=0;i<4;i++)later(()=>{tick(i);cd(i)},i*B);later(()=>cd(-1),4*B);
+  setQ('🎧 先聽老師示範:圓點數完 4 下就開始');dots(4);cd(-1);for(let i=0;i<4;i++)later(()=>{tick(i);cd(i)},i*B);later(()=>cd(-1),4*B);
   let b=0;pat.forEach((u,j)=>{const K=KOD[u];later(()=>{lit(j);if(u==='z')sylPlay('z')},(4+b)*B);K.on.forEach((o,m)=>later(()=>{instSnd(inst.userData.k,o===0,u==='taa'?BEAT*1.8:K.on.length>2?.12:0);sylPlay(SYL[u][m]);bump(o===0)},(4+b+o)*B));b+=K.b});
-  for(let i=0;i<4;i++)later(()=>tick(i,1),(4+i)*B);later(()=>{lit(-1);after()},(8+.3)*B)}
+  for(let i=0;i<4;i++)later(()=>tick(i,1),(4+i)*B);later(()=>{lit(-1);after()},8*B)}
  /* 換你:數 4 拍後跟著節拍器拍手 */
  function yourTurn(){phase='count';taps=[];const B=BEAT*1000;btn.disabled=false;btn.classList.add('go');
-  setQ('👉 換你了!看前面的圓點數 4 下,再開始點');cd(-1);for(let i=0;i<4;i++)later(()=>{tick(i);cd(i)},i*B);
-  later(()=>{phase='your';t0=performance.now()/1000;cd(-1);setQ('👆 開始!照著上面的節奏點按鈕');let b=0;pat.forEach((u,j)=>{later(()=>lit(j),b*B);b+=KOD[u].b});for(let i=0;i<4;i++)later(()=>tick(i,1),i*B);later(judge,(4+.6)*B)},4*B-60)}
+  setQ('👉 換你了!圓點數 2 下就開始點');dots(2);cd(-1);for(let i=0;i<2;i++)later(()=>{tick(i?1:0);cd(i)},i*B);
+  later(()=>{phase='your';t0=performance.now()/1000;cd(-1);setQ('👆 開始!照著上面的節奏點按鈕');let b=0;pat.forEach((u,j)=>{later(()=>lit(j),b*B);b+=KOD[u].b});for(let i=0;i<4;i++)later(()=>tick(i,1),i*B);later(judge,(4+.6)*B)},2*B-60)}
  function judge(){if(phase!=='your')return;phase='';btn.disabled=true;btn.classList.remove('go');lit(-1);
   let ok=taps.length===ons.length;if(ok){const d=taps.map((t,i)=>t-t0-ons[i]*BEAT),off=d.slice().sort((a,b)=>a-b)[d.length>>1],tol=lv>=3?.13:.17;ok=Math.abs(off)<.35&&d.every(x=>Math.abs(x-off)<tol)}
   if(ok){q.score++;beep(true);firework(px,3.2,pz);setQ(`🎉 點得好準!${pat.map(u=>KOD[u].syl).join(' ')}`);hud();q.round++;later(round,2200)}
