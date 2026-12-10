@@ -146,7 +146,7 @@ canvas{position:fixed;inset:0;display:block;touch-action:none}
 #beatbox .row2{display:flex;gap:10px}#beatbox .tap.sm{padding:16px 22px}
 #beatbox .ic1{display:flex;flex-direction:column;align-items:center;padding:2px 18px}#beatbox .ic1 b{font:800 34px system-ui,sans-serif;color:#7a4fc0}#beatbox .ic1 span{font:600 17px system-ui,sans-serif;color:#4a3a66}
 #beatbox .lvl{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}#beatbox .lvl button{font:800 17px system-ui,sans-serif;border:3px solid #b48ae0;border-radius:14px;background:#fff;color:#4a2f80;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:2px}#beatbox .lvl button small{font-weight:600;font-size:13px;color:#6a5a80}#beatbox .lvl button:disabled{opacity:.45}#beatbox .lvl button:last-child:nth-child(odd){grid-column:1/3}
-#beatbox .chips.kod{gap:0;padding:8px 6px}#beatbox .k{display:flex;flex-direction:column;align-items:center;color:#3a2a55;border-radius:10px;padding-top:4px;transition:background .1s}#beatbox .k svg{display:block}#beatbox .k b{font:800 17px system-ui,sans-serif;color:#7a4fc0;white-space:nowrap}#beatbox .k.on{background:#ffe066;color:#d81b60}
+#beatbox .chips.kod{gap:0;padding:8px 6px}#beatbox .cd{display:flex;flex-direction:column;align-items:center;justify-content:center;margin-right:8px;gap:6px}#beatbox .cd .d{display:flex;gap:3px}#beatbox .cd i{width:14px;height:14px;border-radius:50%;border:2px solid #c9b2ea;background:#fff;transition:transform .08s,background .08s}#beatbox .cd i.past{background:#d9c6f2}#beatbox .cd i.on{background:#ff9f1c;border-color:#ff7a00;transform:scale(1.45)}#beatbox .cd b{font:800 13px system-ui,sans-serif;color:#a07bd0;white-space:nowrap}#beatbox .k{display:flex;flex-direction:column;align-items:center;color:#3a2a55;border-radius:10px;padding-top:4px;transition:background .1s}#beatbox .k svg{display:block}#beatbox .k b{font:800 17px system-ui,sans-serif;color:#7a4fc0;white-space:nowrap}#beatbox .k.on{background:#ffe066;color:#d81b60}
 #beatbox .c b{display:block;height:8px;border-radius:4px;background:#d9c8ef}#beatbox .c.str b{background:#b48ae0}#beatbox .c.on b{background:#ff6f91}
 #beatbox .c.on{background:#ffe066;transform:scale(1.08)}#beatbox .c.on i{background:#ff6f91}
 #beatbox .tap{font:800 30px system-ui,sans-serif;padding:16px 48px;border-radius:40px;border:4px solid #7a4fc0;background:#fff;color:#7a4fc0;touch-action:manipulation;user-select:none;-webkit-user-select:none}
@@ -1146,7 +1146,7 @@ function pickAt(x,y){ndc.set(x/innerWidth*2-1,-y/innerHeight*2+1);ray.setFromCam
  for(const h of ray.intersectObjects(quest.targets,true)){let o=h.object;while(o&&!quest.targets.includes(o))o=o.parent;if(o){quest.pick(o);return}}}
 
 function startQuest(s){if(quest||auto||placing||act||!U(s.lv))return;
- if(s.game==='beat'&&!SAVE.done.inst){bubble('🎺 先去旁邊的「認識樂器」學會樂器的英文,再來挑戰柯大宜節奏!',5);return}
+ 
  for(const k in keys)keys[k]=0;joy.id=null;joy.x=joy.y=0;knob.style.transform='';
  quest={id:++qid,s,round:0,score:0,total:5,items:[],objs:[],targets:[],update(){},pick(){},say(){}};
  overview=false;label();document.body.classList.add('questing');$('quest').hidden=false;$('qtitle').textContent=s.name;$('bubble').hidden=true;
@@ -1205,7 +1205,7 @@ inst(q){q.total=5;const S=MU.stage,px=S[0],pz=S[1]+1.9;let phase='learn',li=0,sh
  learn()},
 
 /* 音樂島 2:柯大宜節奏。先數 4 拍,聽樂器示範,再跟著節拍器拍手;分 5 級 */
-beat(q){q.total=5;sylLoad();const S=MU.stage,px=S[0],pz=S[1]+1.9,BEAT=.72,W=Math.min(76,Math.floor((Math.min(innerWidth,560)-50)/4.6));
+beat(q){q.total=5;sylLoad();const S=MU.stage,px=S[0],pz=S[1]+1.9,BEAT=.72,W=Math.min(76,Math.floor((Math.min(innerWidth,560)-50-70)/4.6));
  q.hud=()=>lv<0?'🥁 選一級':`🥁 第 ${lv+1} 級・第 ${Math.min(q.round+1,q.total)} / ${q.total} 題 · ⭐ ${q.score}`;
  q.cam={target:new T.Vector3(px,.9,pz+.4),dist:8,yaw:0,pitch:.26};hero.position.set(px-3.7,0,pz-.1);hero.rotation.y=Math.atan2(3.7,.1);
  const box_=document.createElement('div');box_.id='beatbox';box_.innerHTML='<div class="chips kod"></div><button type="button" class="tap">👆 點這裡</button>';document.body.appendChild(box_);
@@ -1213,6 +1213,7 @@ beat(q){q.total=5;sylLoad();const S=MU.stage,px=S[0],pz=S[1]+1.9,BEAT=.72,W=Math
  const ilist=shuffle(Object.keys(INST));let lv=-1,inst=null,pat=[],ons=[],phase='',taps=[],t0=0,tries=0,timer=[];
  const later=(fn,ms)=>{const id=qid;timer.push(setTimeout(()=>{if(quest&&quest.id===id)fn()},ms))},stop=()=>{timer.forEach(clearTimeout);timer=[]};
  const lit=i=>chipsEl.querySelectorAll('.k').forEach((c,j)=>c.classList.toggle('on',j===i));
+ const cd=i=>chipsEl.querySelectorAll('.cd i').forEach((d,j)=>{d.classList.toggle('on',j===i);d.classList.toggle('past',j<i)});
  const tick=(i,soft)=>tone(i%4?880:1320,.05,soft?.035:.09);
  const bump=big=>{if(!inst)return;const s0=inst.userData.s;tween(.2,p=>inst.scale.setScalar(s0*(1+Math.sin(p*Math.PI)*(big?.14:.07))))};
  /* 選級數 */
@@ -1220,16 +1221,16 @@ beat(q){q.total=5;sylLoad();const S=MU.stage,px=S[0],pz=S[1]+1.9,BEAT=.72,W=Math
  chipsEl.innerHTML='<div class="lvl">'+KLV.map((L,i)=>`<button type="button" data-l="${i}"${i>=top?' disabled':''}>${i>=top?'🔒':'⭐'.repeat(i+1)} 第 ${i+1} 級<small>${L.name}</small></button>`).join('')+'</div>';btn.hidden=true;
  setQ('🥁 柯大宜節奏:選一級開始!用手指點按鈕:Ta 點 1 下(1 拍),Ti-ti 在 1 拍裡點 2 下');hud();
  chipsEl.querySelectorAll('.lvl button').forEach(b=>b.onclick=()=>{lv=+b.dataset.l;btn.hidden=false;round()});
- function draw(){chipsEl.innerHTML=pat.map(u=>`<span class="k" style="width:${kodW(u,W)}px">${kodSVG(u,W)}<b>${KOD[u].syl}</b></span>`).join('')}
+ function draw(){chipsEl.innerHTML='<span class="cd"><span class="d"><i></i><i></i><i></i><i></i></span><b>預備</b></span>'+pat.map(u=>`<span class="k" style="width:${kodW(u,W)}px">${kodSVG(u,W)}<b>${KOD[u].syl}</b></span>`).join('')}
  /* 示範:數 4 拍 → 樂器照節奏演奏,同時亮出現在的節奏 */
  function demo(after){phase='demo';btn.disabled=true;btn.classList.remove('go');const B=BEAT*1000;
-  for(let i=0;i<4;i++)later(()=>{tick(i);setQ(`🎧 先聽:${['1','2','3','4'][i]}…`)},i*B);
+  setQ('🎧 先聽老師示範:圓點數完 4 下就開始');cd(-1);for(let i=0;i<4;i++)later(()=>{tick(i);cd(i)},i*B);later(()=>cd(-1),4*B);
   let b=0;pat.forEach((u,j)=>{const K=KOD[u];later(()=>{lit(j);if(u==='z')sylPlay('z')},(4+b)*B);K.on.forEach((o,m)=>later(()=>{instSnd(inst.userData.k,o===0,u==='taa'?BEAT*1.8:K.on.length>2?.12:0);sylPlay(SYL[u][m]);bump(o===0)},(4+b+o)*B));b+=K.b});
   for(let i=0;i<4;i++)later(()=>tick(i,1),(4+i)*B);later(()=>{lit(-1);after()},(8+.3)*B)}
  /* 換你:數 4 拍後跟著節拍器拍手 */
  function yourTurn(){phase='count';taps=[];const B=BEAT*1000;btn.disabled=false;btn.classList.add('go');
-  for(let i=0;i<4;i++)later(()=>{tick(i);setQ(`👉 換你了!${['預備 1','2','3','4'][i]}…`)},i*B);
-  later(()=>{phase='your';t0=performance.now()/1000;setQ('👆 開始!照著上面的節奏點按鈕');let b=0;pat.forEach((u,j)=>{later(()=>lit(j),b*B);b+=KOD[u].b});for(let i=0;i<4;i++)later(()=>tick(i,1),i*B);later(judge,(4+.6)*B)},4*B-60)}
+  setQ('👉 換你了!看前面的圓點數 4 下,再開始點');cd(-1);for(let i=0;i<4;i++)later(()=>{tick(i);cd(i)},i*B);
+  later(()=>{phase='your';t0=performance.now()/1000;cd(-1);setQ('👆 開始!照著上面的節奏點按鈕');let b=0;pat.forEach((u,j)=>{later(()=>lit(j),b*B);b+=KOD[u].b});for(let i=0;i<4;i++)later(()=>tick(i,1),i*B);later(judge,(4+.6)*B)},4*B-60)}
  function judge(){if(phase!=='your')return;phase='';btn.disabled=true;btn.classList.remove('go');lit(-1);
   let ok=taps.length===ons.length;if(ok){const d=taps.map((t,i)=>t-t0-ons[i]*BEAT),off=d.slice().sort((a,b)=>a-b)[d.length>>1],tol=lv>=3?.13:.17;ok=Math.abs(off)<.35&&d.every(x=>Math.abs(x-off)<tol)}
   if(ok){q.score++;beep(true);firework(px,3.2,pz);setQ(`🎉 點得好準!${pat.map(u=>KOD[u].syl).join(' ')}`);hud();q.round++;later(round,2200)}
@@ -1797,7 +1798,7 @@ const goalArrow=(()=>{const g=new T.Group(),m=new T.Mesh(new T.ConeGeometry(.42,
 let gGoal=null,goalT=0;
 const sunNeed=()=>level<LEVELS.length?Math.max(0,LEVELS[level][0]-SAVE.sun):0;
 function nextGoal(){if(pendingPicks()>0)return{t:'🎉 升級了!點我選一座新島',pick:1};
- const h=hero.position,d=s=>Math.hypot(s.x-h.x,s.z-h.z),live=stations.filter(s=>U(s.lv)).sort((a,b)=>d(a)-d(b)),todo=live.filter(s=>!s.done&&!(s.game==='beat'&&!SAVE.done.inst));
+ const h=hero.position,d=s=>Math.hypot(s.x-h.x,s.z-h.z),live=stations.filter(s=>U(s.lv)).sort((a,b)=>d(a)-d(b)),todo=live.filter(s=>!s.done);
  if(todo.length)return{t:`👉 下一步:去發光圓圈「${todo[0].name}」玩英語遊戲`,s:todo[0]};
  if(level<LEVELS.length&&live.length)return{t:`☀️ 再 ${sunNeed()} 個太陽就能蓋新島!再玩一次「${live[0].name}」`,s:live[0]};
  return{t:'🏆 群島完成!可以重玩遊戲、做小任務賺 💎',s:null}}
