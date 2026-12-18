@@ -623,12 +623,13 @@ for(const [x,z,c] of [[28.5,11,0xff6f91],[34,2.6,0x3fa7e0]]){add(cyl(.05,.05,2.2
 [[30.5,8.5,0xff6f91],[25.5,8.2,0x7ee8fa]].forEach(([x,z,c])=>{add(new T.IcosahedronGeometry(.32,1),c,x,.32,z);add(new T.IcosahedronGeometry(.33,1),0xffffff,x,.32,z).scale.set(.98,.3,.98)});
 
 /* 果園市集島:水果攤(紅白條紋遮雨棚) */
-const stallFruit=new T.Group();
+const stallFruit=new T.Group(),stallRoof=[];/* 遮雨棚的零件:玩水果遊戲時先收起來,主角站在櫃台後面才不會被擋住 */
 {const[x,z]=MK.stall,g=new T.Group();g.position.set(x,0,z);scene.add(g);
  add(box(4.6,.9,1.1),0x9b6b3c,0,.45,0,g);add(box(4.8,.1,1.3),0xd2a56c,0,.95,0,g);
  [-2.3,2.3].forEach(px=>[-1.5,.62].forEach(pz=>add(box(.14,pz<0?3:2.5,.14),0x6f4a29,px,pz<0?1.5:1.25,pz,g)));
  for(let i=0;i<6;i++){const m=add(box(.82,.07,2.4),i%2?0xffffff:0xe0282a,-2.05+i*.82,2.78,-.45,g);m.rotation.x=-.2}
  for(let i=0;i<6;i++)add(cone(.2,.26,4),i%2?0xffffff:0xe0282a,-2.05+i*.82,2.43,.75,g).rotation.set(Math.PI,Math.PI/4,0);
+ g.children.forEach(c=>{if(c.position.y>2.2)stallRoof.push(c)});
  g.add(stallFruit);['apple','orange','banana','pear','strawberry'].forEach((k,i)=>{for(let j=0;j<4;j++){const f=makeFruit(k,.75);f.position.set(-1.8+i*.9+(j%2-.5)*.3,1,(j>1?-.15:.2));f.rotation.y=j*1.7;stallFruit.add(f)}});
  solid.push([x-1.6,z,.7],[x,z,.7],[x+1.6,z,.7],[x-1.6,z-1,.75],[x,z-1,.75],[x+1.6,z-1,.75])}/* 後排也擋住:角色不會走到遮雨棚底下被蓋住 */
 /* 樹、石頭、花(遊戲場地留空) */
@@ -1545,7 +1546,7 @@ snow(q){const[x0,z0]=SPOT.snow;q.total=5;q.hud=()=>`❄️ ${q.score} / ${q.tota
 market(q){const[sx,sz]=MK.stall,lv=engLv,maxN=lv==='starter'?5:lv==='basic'?8:10,kinds=shuffle(Object.keys(FRUIT)).slice(0,EL().opts);
  q.total=5;q.inB=[];q.busy=false;
  q.cam={target:new T.Vector3(sx,1.45,sz+1.9),dist:7.2,yaw:0,pitch:.42};
- hero.position.set(sx+.9,0,sz-1.15);hero.rotation.y=0;
+ hero.position.set(sx+.9,0,sz-1.15);hero.rotation.y=0;stallRoof.forEach(m=>m.visible=false);
  const fox=animals.find(a=>a.lv===5&&a.kind==='fox'),foxAt=fox&&fox.g.position.clone();if(fox){fox.g.position.set(sx-2.05,0,sz+2.75);fox.g.rotation.y=0}
  const bub=qput(card('',{bg:'#ffffff',line:'#f0a040',scale:3,size:56}),true);bub.position.set(sx,2.55,sz+1.3);
  /* 水果箱放在攤位前面的地上,放大一點,手機上比較好點 */
@@ -1596,7 +1597,7 @@ market(q){const[sx,sz]=MK.stall,lv=engLv,maxN=lv==='starter'?5:lv==='basic'?8:10
   f.position.copy(from);q.inB.push(f);tween(.35,p=>{f.position.lerpVectors(from,to,p);f.position.y+=Math.sin(p*Math.PI)*.8});
   const c=q.inB.length;say(NUMW[c]);tone(480+c*55,.12,.1);bdraw()};
  q.update=(t,dt)=>{bub.position.y=2.9+Math.sin(t*2)*.06;crates.forEach(g=>{const u=g.userData;if(u.shake>0){u.shake-=dt;g.rotation.z=Math.sin(u.shake*45)*.12}else g.rotation.z=0})};
- q.cleanup=()=>{$('qextra').innerHTML='';if(fox&&foxAt)fox.g.position.copy(foxAt);hero.position.set(MK.st[0],0,MK.st[1]+1.4);hero.rotation.y=Math.PI};
+ q.cleanup=()=>{$('qextra').innerHTML='';stallRoof.forEach(m=>m.visible=true);if(fox&&foxAt)fox.g.position.copy(foxAt);hero.position.set(MK.st[0],0,MK.st[1]+1.4);hero.rotation.y=yaw};
  round()},
 
 /* 小任務:摘水果,把蘋果樹和橘子樹上的水果都摘下來(摘完自動完成),一邊摘一邊數 one apple, two apples… */
