@@ -1304,7 +1304,10 @@ function pickAt(x,y){ndc.set(x/innerWidth*2-1,-y/innerHeight*2+1);ray.setFromCam
   let o=hs[0].object;while(o.parent&&o.parent!==scene)o=o.parent;if(o===hero)return heroTap();const a=animals.find(a=>a.g===o);if(a)return greet(a);if(o===bear){bear.userData.hop=0;bubble('🐻 You can do it! 你做得到!');return say('You can do it!','bear')}
   const d=decos.find(d=>d.g===o);if(d){if(Math.hypot(d.x-hero.position.x,d.z-hero.position.z)>7)bubble(`走近一點,就能玩${DECO[d.k][0]}`);else useDeco(d)}return}
  if(!quest.targets.length)return;
- for(const h of ray.intersectObjects(quest.targets,true)){let o=h.object;while(o&&!quest.targets.includes(o))o=o.parent;if(o){quest.pick(o);return}}}
+ /* quest.low:低優先的目標(例如水果市集的籃子),射線同時碰到別的目標時,先選別的,避免搶走旁邊東西的點擊 */
+ let low=null;
+ for(const h of ray.intersectObjects(quest.targets,true)){let o=h.object;while(o&&!quest.targets.includes(o))o=o.parent;if(o){if(quest.low&&quest.low===o){low=low||o;continue}quest.pick(o);return}}
+ if(low)quest.pick(low)}
 
 function startQuest(s){if(quest||auto||placing||act||!U(s.lv)||s.bridge)return;
  
@@ -1549,10 +1552,11 @@ market(q){const[sx,sz]=MK.stall,lv=engLv,maxN=lv==='starter'?5:lv==='basic'?8:10
   for(let j=0;j<5;j++){const f=makeFruit(k,.8);f.position.set((j%3-1)*.25,.3+(j>2?.11:0),j>2?.05:-.12);f.rotation.y=j*1.3;g.add(f)}
   const lab=card(FRUIT[k][1]+' '+k,{scale:1.15,size:64});lab.position.y=i%2?1.4:.95;g.add(lab);
   hit(g,.7,.35);g.userData={k,ph:i,shake:0};return qput(g,true)});
- const basket=new T.Group();basket.position.set(sx+1.55,0,sz+2.85);
+ /* 籃子放在水果箱前面一點,標籤也壓低,從鏡頭看過去不會蓋住最右邊的水果箱 */
+ const basket=new T.Group();basket.position.set(sx+1.55,0,sz+3.7);
  {const wm=new T.MeshLambertMaterial({color:0xc08a4a,map:woodTex,side:T.DoubleSide});const w=new T.Mesh(new T.CylinderGeometry(.58,.44,.5,16,1,true),wm);w.position.y=.25;basket.add(w);
   const bt=new T.Mesh(cyl(.44,.44,.04,16),wm);bt.position.y=.02;basket.add(bt);const h=new T.Mesh(new T.TorusGeometry(.55,.04,6,20,Math.PI),wm);h.position.y=.5;basket.add(h)}
- const bl=card('🧺 0',{w:256,h:128,scale:1.1,size:72});bl.position.y=1.2;basket.add(bl);hit(basket,.7,.35);basket.userData={basket:true};qput(basket,true);
+ const bl=card('🧺 0',{w:256,h:128,scale:1.1,size:72});bl.position.y=1;basket.add(bl);hit(basket,.7,.35);basket.userData={basket:true};qput(basket,true);q.low=basket;
  const bdraw=()=>bl.draw(`🧺 ${q.inB.length}`);bdraw();
  /* 畫面下方的兩顆大按鈕:拿出一顆(數錯了可以改)、交給狐狸 */
  $('qextra').innerHTML='<button id="qundo" type="button">↩️ 拿出</button><button id="qgive" type="button">🧺 給狐狸</button>';
