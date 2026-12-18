@@ -1139,10 +1139,12 @@ const endPress=()=>{press=null;joy.x=joy.y=0;dot.hidden=true};
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY]);downs.set(e.pointerId,[e.clientX,e.clientY,performance.now()]);
  if(fingers.size==1&&!dressing&&!quest&&!picking&&!auto&&e.button<1)press={id:e.pointerId,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,t0:performance.now(),on:false};else endPress()});
 cv.addEventListener('pointermove',e=>{const p=fingers.get(e.pointerId);if(!p)return;
+ /* 小遊戲中鏡頭固定:小朋友不小心拖曳或雙指,不會把畫面轉歪或放大 */
+ if(quest){fingers.set(e.pointerId,[e.clientX,e.clientY]);return}
  if(fingers.size==1&&dressing)spinTo+=(e.clientX-p[0])*.012;
  else if(press&&press.id===e.pointerId){press.x=e.clientX;press.y=e.clientY;if(Math.hypot(press.x-press.x0,press.y-press.y0)>12)press.on=true}
  else if(fingers.size==1){yaw-=(e.clientX-p[0])*.007;pitch=Math.min(1.35,Math.max(.2,pitch+(e.clientY-p[1])*.005))}
- else{const o=[...fingers].find(([id])=>id!==e.pointerId)[1],before=Math.hypot(p[0]-o[0],p[1]-o[1]),now=Math.hypot(e.clientX-o[0],e.clientY-o[1]);if(now>5)zoom=Math.min(2,Math.max(.5,zoom*before/now));yaw-=(e.clientX-p[0])*.0035}
+ else{const o=[...fingers].find(([id])=>id!==e.pointerId)[1],before=Math.hypot(p[0]-o[0],p[1]-o[1]),now=Math.hypot(e.clientX-o[0],e.clientY-o[1]);if(now>5)zoom=Math.min(1.6,Math.max(.75,zoom*before/now));yaw-=(e.clientX-p[0])*.0035}
  fingers.set(e.pointerId,[e.clientX,e.clientY])});
 ['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,e=>{fingers.delete(e.pointerId);if(press&&press.id===e.pointerId)endPress();const d=downs.get(e.pointerId);downs.delete(e.pointerId);
  if(n==='pointerup'&&d&&Math.hypot(e.clientX-d[0],e.clientY-d[1])<10&&performance.now()-d[2]<600)pickAt(e.clientX,e.clientY)}));
@@ -1155,7 +1157,7 @@ function steer(){if(!press)return;const free=!quest&&!auto&&!picking&&!act&&!rid
  let dx,dz;if(pressRay.ray.intersectPlane(ground,pressPt)){dx=pressPt.x-hero.position.x;dz=pressPt.z-hero.position.z}else{dx=-Math.sin(yaw);dz=-Math.cos(yaw)}
  const d=Math.hypot(dx,dz);if(d<.45){joy.x=joy.y=0;return}const m=Math.min(1,Math.max(.45,d/3))/d;dx*=m;dz*=m;
  joy.x=dx*Math.cos(yaw)-dz*Math.sin(yaw);joy.y=dx*Math.sin(yaw)+dz*Math.cos(yaw)}
-cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.min(2,Math.max(.5,zoom*(1+e.deltaY*.001)))},{passive:false});
+cv.addEventListener('wheel',e=>{e.preventDefault();if(quest)return;zoom=Math.min(1.6,Math.max(.75,zoom*(1+e.deltaY*.001)))},{passive:false});
 const label=()=>$('view').textContent=overview?'跟著角色':'看群島';
 $('view').onclick=()=>{overview=!overview;zoom=1;label()};label();
 
@@ -2108,8 +2110,8 @@ $('tl').onclick=()=>{spinTo+=Math.PI/2;say('Turn left!')};$('tr').onclick=()=>{s
 $('swap').onclick=goHome;
 /* 右下角視角按鈕:按住持續轉動 */
 let camHold=null;const camReset=()=>{yaw=hero.rotation.y+Math.PI;pitch=.65;zoom=1};
-function camStep(a,s){if(a==='l')yaw+=1.8*s;else if(a==='r')yaw-=1.8*s;else if(a==='u')pitch=Math.min(1.35,pitch+.9*s);else if(a==='d')pitch=Math.max(.2,pitch-.9*s);
- else if(a==='i')zoom=Math.max(.5,zoom*(1-1.2*s));else if(a==='o')zoom=Math.min(2,zoom*(1+1.2*s))}
+function camStep(a,s){if(quest)return;if(a==='l')yaw+=1.8*s;else if(a==='r')yaw-=1.8*s;else if(a==='u')pitch=Math.min(1.35,pitch+.9*s);else if(a==='d')pitch=Math.max(.2,pitch-.9*s);
+ else if(a==='i')zoom=Math.max(.75,zoom*(1-1.2*s));else if(a==='o')zoom=Math.min(1.6,zoom*(1+1.2*s))}
 document.querySelectorAll('#cam button').forEach(b=>{const a=b.dataset.a;
  b.addEventListener('pointerdown',e=>{e.preventDefault();if(a==='0'){camReset();if(overview){overview=false;label()}return}camHold=a;b.classList.add('on')});
  ['pointerup','pointerleave','pointercancel'].forEach(n=>b.addEventListener(n,()=>{if(camHold===a)camHold=null;b.classList.remove('on')}));
