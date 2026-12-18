@@ -1552,7 +1552,7 @@ market(q){const[sx,sz]=MK.stall,lv=engLv,maxN=lv==='starter'?5:lv==='basic'?8:10
  const crates=kinds.map((k,i)=>{const g=new T.Group();g.position.set(sx+(i-(kinds.length-1)/2)*1.12,0,sz+1.3);g.scale.setScalar(1.15);
   const b=new T.Mesh(box(.85,.34,.7),new T.MeshLambertMaterial({color:0xd09a5a,map:woodTex}));b.position.y=.17;b.castShadow=true;g.add(b);
   for(let j=0;j<5;j++){const f=makeFruit(k,.8);f.position.set((j%3-1)*.25,.3+(j>2?.11:0),j>2?.05:-.12);f.rotation.y=j*1.3;g.add(f)}
-  const lab=card(FRUIT[k][1]+' '+k,{scale:1.15,size:64});lab.position.y=i%2?1.4:.95;g.add(lab);
+  const lab=card(FRUIT[k][1]+' '+k,{scale:1.15,size:64});/* 4 種水果時,最左邊的名牌改放高一點,才不會蓋住站在左前方的狐狸耳朵 */lab.position.y=(i+(kinds.length===4?1:0))%2?1.4:.95;g.add(lab);
   hit(g,.7,.35);g.userData={k,ph:i,shake:0};return qput(g,true)});
  /* 籃子放在水果箱前面一點,標籤也壓低,從鏡頭看過去不會蓋住最右邊的水果箱 */
  const basket=new T.Group();basket.position.set(sx+1.55,0,sz+3.7);
