@@ -167,6 +167,7 @@ canvas{position:fixed;inset:0;display:block;touch-action:none}
 #beatbox .c.on{background:#ffe066;transform:scale(1.08)}#beatbox .c.on i{background:#ff6f91}
 #beatbox .tap{font:800 30px system-ui,sans-serif;padding:16px 48px;border-radius:40px;border:4px solid #7a4fc0;background:#fff;color:#7a4fc0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #beatbox .tap.go{background:#ffd45c;animation:bpulse .9s infinite}#beatbox .tap:disabled{opacity:.45}@keyframes bpulse{50%{transform:scale(1.07)}}
+.inhome #next,.inhome #view,.inhome #cam,.inhome #hint{display:none!important}
 </style>
 <div id="score" class="chip">水晶 0 / 8</div>
 <a id="home" class="chip" href="games.html">2D 小遊戲</a>
@@ -234,7 +235,8 @@ const EXTRA=(window.ISLANDS||[]).filter((d,i,a)=>{const ok=d&&typeof d.key==='st
  if(!ok)console.error('新島資料不完整,先不載入:',d);return ok});
 EXTRA.forEach((d,i)=>{d.lv=8+i;ISLV[d.lv]=d.key;ISLE_SLOTS.push(d.lv);(d.hard?HARD:EASY).push(d.key);LEVELS.push([LEVELS[LEVELS.length-1][0]+240,`第${6+i}座新島`])});
 if(EXTRA.length)LEVELS[6][1]='第五座新島';
-let SAVE={sun:0,gems:0,unlock:[],deco:[],done:{},rainbow:false,bridges:[]};
+let SAVE={sun:0,gems:0,unlock:[],deco:[],home:[],done:{},rainbow:false,bridges:[]};
+let inHome=false;/* 在不在「我的家」裡面 */
 try{const v=JSON.parse(localStorage.getItem('island-save')||'null');if(v)SAVE={...SAVE,...v};else SAVE.gems=+localStorage.getItem('gems')||0}catch(e){}
 function persist(){SAVE.gems=gems;try{localStorage.setItem('island-save',JSON.stringify(SAVE))}catch(e){}}
 const hemi=new T.HemisphereLight(0xdff3ff,0x4a5a30,.75);scene.add(hemi);
@@ -523,6 +525,10 @@ function house(x,z,ry,s=1){const g=new T.Group();g.position.set(x,0,z);g.rotatio
  solid.push([x,z,2*s])}
 const smoke=[];
 LV=3;HOUSES.forEach(h=>house(...h));LV=0;
+/* 我的家:主島第一棟木屋的門口有一個發光圓圈,走進去就是室內房間。房間蓋在很遠的地方(ROOMX,ROOMZ),進出用轉場瞬間換過去 */
+const ROOMX=300,ROOMZ=300,HOME_DOOR={home:'in',name:'我的家',x:5.2,z:-4.92},HOME_EXIT={home:'out',name:'出口',x:ROOMX,z:ROOMZ-3};
+LV=3;{const r=new T.Mesh(new T.TorusGeometry(1.1,.09,8,40),new T.MeshBasicMaterial({color:0xffa94d}));r.rotation.x=Math.PI/2;r.position.set(HOME_DOOR.x,.3,HOME_DOOR.z);scene.add(r);HOME_DOOR.ring=r;
+ const sg=sign('🏠 我的家 My Home');sg.position.set(HOME_DOOR.x,3.4,HOME_DOOR.z);sg.scale.set(3.2,.8,1);HOME_DOOR.label=sg}LV=0;
 
 /* 島與島之間的橋:木吊橋一開始就能走;彩虹橋要拼字才會出現 */
 const bridges=[];
@@ -1116,6 +1122,7 @@ function route(a,b){const free=(x,z)=>{const e=Math.min(Math.hypot(x-a[0],z-a[1]
  C.forEach(w=>{if(L(a,w)>=bl||!seg(a,w))return;C.forEach(v=>{const l=L(a,w,v,b);if(l<bl&&seg(w,v)&&seg(v,b)){best=[w,v,b];bl=l}})});if(best)return best;return C.length?(C.sort((p,q)=>L(a,p,b)-L(a,q,b)),[C[0],b]):[b]}
 const routeLen=(a,P)=>P.reduce((s,q,i)=>s+Math.hypot(q[0]-(i?P[i-1][0]:a[0]),q[1]-(i?P[i-1][1]:a[1])),0);
 function walkable(x,z){
+ if(inHome)return homeWalk(x,z);
  const B=bridgeAt(x,z);if(B&&B.fixed)return true;
  const I=islandAt(x,z,.6);if(!I||!U(I.lv))return false;
  return !inWater(x,z,.2)&&!solid.some(([a,b,r,l])=>U(l)&&Math.hypot(x-a,z-b)<r+.3)}
@@ -1303,9 +1310,9 @@ function hud(){const q=quest;$('qprog').textContent=q.hud?q.hud():`第 ${Math.mi
 /* 點選 3D 物件 */
 const ray=new T.Raycaster(),ndc=new T.Vector2();
 function pickAt(x,y){ndc.set(x/innerWidth*2-1,-y/innerHeight*2+1);ray.setFromCamera(ndc,camera);
- if(!quest){if(picking||placing||auto||act)return;const hs=ray.intersectObjects([hero,bear,...animals.filter(a=>a.g.visible).map(a=>a.g),...decos.map(d=>d.g)],true);if(!hs.length)return;
+ if(!quest){if(picking||placing||auto||act)return;const hs=ray.intersectObjects([hero,bear,...animals.filter(a=>a.g.visible).map(a=>a.g),...decos.map(d=>d.g),...(inHome?furn.map(f=>f.g):[])],true);if(!hs.length)return;
   let o=hs[0].object;while(o.parent&&o.parent!==scene)o=o.parent;if(o===hero)return heroTap();const a=animals.find(a=>a.g===o);if(a)return greet(a);if(o===bear){bear.userData.hop=0;bubble('🐻 You can do it! 你做得到!');return say('You can do it!','bear')}
-  const d=decos.find(d=>d.g===o);if(d){if(Math.hypot(d.x-hero.position.x,d.z-hero.position.z)>7)bubble(`走近一點,就能玩${DECO[d.k][0]}`);else useDeco(d)}return}
+  const fu=furn.find(f=>f.g===o);if(fu&&inHome)return tapFurn(fu);const d=decos.find(d=>d.g===o);if(d){if(Math.hypot(d.x-hero.position.x,d.z-hero.position.z)>7)bubble(`走近一點,就能玩${DECO[d.k][0]}`);else useDeco(d)}return}
  if(!quest.targets.length)return;
  /* quest.low:低優先的目標(例如水果市集的籃子),射線同時碰到別的目標時,先選別的,避免搶走旁邊東西的點擊 */
  let low=null;
@@ -1317,7 +1324,7 @@ function startQuest(s){if(quest||auto||placing||act||!U(s.lv)||s.bridge)return;
  for(const k in keys)keys[k]=0;joy.id=null;joy.x=joy.y=0;knob.style.transform='';
  quest={id:++qid,s,round:0,score:0,total:5,items:[],objs:[],targets:[],update(){},pick(){},say(){}};
  overview=false;label();document.body.classList.add('questing');$('quest').hidden=false;$('qtitle').textContent=s.name;$('bubble').hidden=true;
- ALL.forEach(x=>{x.label.visible=false;x.gems.forEach(g=>g.visible=false)});
+ ALL.forEach(x=>{x.label.visible=false;x.gems.forEach(g=>g.visible=false)});HOME_DOOR.label.visible=false;
  if(s.ext)runExt(s,quest);else GAMES[s.game](quest);yaw=quest.cam.yaw;pitch=quest.cam.pitch;zoom=1;$('qsay').focus()}
 /* 新島的遊戲:給 play(q,kit) 一組好用的工具,座標一樣是「離島中心多遠」 */
 function runExt(s,q){const d=s.isle;q.total=s.ext.total||5;q.cam={target:new T.Vector3(s.x,.5,s.z),dist:9,yaw,pitch:.8};
@@ -1770,7 +1777,7 @@ stones(q){let list=spellList().slice(0,3);q.total=list.length;
   if(q.glow!=null){q.glow+=dt;q.slots.forEach((s,i)=>s.material.emissive.setHSL((i/q.slots.length+q.glow)%1,.8,.25))}};
  round()}};
 
-function goNear(){if(!near)return;if(near.ride){startRide(near);return}if(near.bridge){openBuild(near);return}const c=near.chore&&coolLeft(near);
+function goNear(){if(!near)return;if(near.home){near.home==='in'?enterHome():leaveHome();return}if(near.ride){startRide(near);return}if(near.bridge){openBuild(near);return}const c=near.chore&&coolLeft(near);
  if(c){bubble(`${near.name} 今天做完了,明天再來吧!去玩英文任務也能賺 💎`);return}startQuest(near)}
 $('go').onclick=goNear;
 function openBuild(b){const R=b.bridge,[zh,en]=BSTY[R.style],other=b.isle===R.I?R.J:R.I;picking=true;document.body.classList.add('picking');
@@ -1854,7 +1861,7 @@ function applyLevel(anim){woodBridge.fixed=U(2);marketBridge.fixed=U(5);coralBri
   else if(!anim||!show)o.visible=show});
  showMarks();
  animals.forEach(a=>a.g.visible=U(a.lv))}
-function showMarks(){ALL.forEach(s=>{const ok=markOk(s);s.ring.visible=ok;s.label.visible=ok&&!quest&&!dressing;s.gems.forEach(g=>g.visible=ok&&!s.done)})}
+function showMarks(){HOME_DOOR.label.visible=U(3)&&!quest&&!dressing;ALL.forEach(s=>{const ok=markOk(s);s.ring.visible=ok;s.label.visible=ok&&!quest&&!dressing;s.gems.forEach(g=>g.visible=ok&&!s.done)})}
 function addSun(n){const before=level;SAVE.sun+=n;persist();const nl=levelOf(SAVE.sun);showScore();if(nl>before)setTimeout(()=>levelUp(nl),1800)}
 function levelUp(nl){level=nl;bgmWin();applyLevel(true);showScore();say('Level up!');
  for(let i=0;i<6;i++)setTimeout(()=>firework(hero.position.x+Math.random()*8-4,5+Math.random()*3,hero.position.z+Math.random()*8-4),i*350);
@@ -1950,32 +1957,114 @@ function makeDeco(k){const g=new T.Group(),P=(geo,c,x,y,z)=>{const m=new T.Mesh(
  else{P(cyl(1.2,1.3,.4,16),0xb4bcc4,0,.2,0);const w=new T.Mesh(cyl(1.05,1.05,.05,16),lake);w.position.y=.38;g.add(w);P(cyl(.15,.2,1,8),0xb4bcc4,0,.8,0);P(cyl(.45,.3,.15,12),0xb4bcc4,0,1.3,0);
   const sp=new T.Mesh(cone(.25,.7,8),new T.MeshLambertMaterial({color:0xe8f8ff,transparent:true,opacity:.7}));sp.position.y=1.7;g.add(sp);g.userData.anim=t=>sp.scale.set(1,1+Math.sin(t*6)*.15,1)}
  hit(g,DECO[k][4]+.2,.6);return g}
+
+/* 我的家門口的樹移開,圓圈才走得到 */
+for(let q=TREES.length-1;q>=0;q--){const tr=TREES[q];if(Math.hypot(tr[0]-HOME_DOOR.x,tr[1]-HOME_DOOR.z)<tr[2]+2.2){if(tr[4])scene.remove(tr[4]);TREES.splice(q,1)}}
+/* ========== 我的家:室內房間、家具、擺放 ========== */
+/* 家具目錄:[中文,英文,圖示,價格,半徑,0,種類('wall'=掛牆壁),掛牆高度] */
+const FURN={chair:['椅子','a chair','🪑',2,.45],plant:['盆栽','a plant','🪴',2,.4],lamp:['立燈','a floor lamp','💡',2,.35],clock:['時鐘','a clock','🕰️',2,0,0,'wall',2.3],
+ rug:['地毯','a rug','🟥',3,0],teddy:['泰迪熊','a teddy bear','🧸',3,.4],painting:['畫','a painting','🖼️',3,0,0,'wall',2.0],table:['桌子','a table','🍽️',3,.9],
+ fishtank:['魚缸','a fish tank','🐠',4,.65],bookshelf:['書櫃','a bookshelf','📚',4,.8],tv:['電視','a TV','📺',4,.8],sofa:['沙發','a sofa','🛋️',5,1.2],
+ fridge:['冰箱','a fridge','🧊',5,.55],bed:['床','a bed','🛏️',6,1.3],piano:['鋼琴','a piano','🎹',8,1.0]};
+const isF=k=>!!FURN[k],PIECE=k=>DECO[k]||FURN[k],isWall=k=>isF(k)&&FURN[k][6]==='wall';
+const homeG=new T.Group();homeG.visible=false;scene.add(homeG);const furn=[];
+const RW=5,RD=4;/* 房間半寬、半深:左右 ±5、前後 ±4 */
+{const A=(geo,c,x,y,z)=>{const m=add(geo,c,ROOMX+x,y,ROOMZ+z,homeG,false);return m};
+ const gnd=A(new T.CircleGeometry(60,40),0xeadfc8,0,-.08,0);gnd.rotation.x=-Math.PI/2;
+ for(let i=0;i<8;i++)A(box(10,.12,.96),i%2?0xcf9d63:0xc48f55,0,-.06,-3.5+i);
+ /* 牆:後牆中間留門洞,左右牆各一扇窗 */
+ const wall=0xf6e7c6,low=0xd9b98a,wood=0x8a5a32;
+ [-2.9,2.9].forEach(x=>{A(box(4.2,3.4,.2),wall,x,1.7,-4.1);A(box(4.2,1,.06),low,x,.5,-3.97)});
+ A(box(1.6,1.2,.2),wall,0,2.8,-4.1);
+ [-5.1,5.1].forEach(x=>{A(box(.2,3.4,8.4),wall,x,1.7,0);A(box(.06,1,8.4),low,x>0?4.97:-4.97,.5,0)});
+ A(box(.12,2.2,.24),wood,-.76,1.1,-4);A(box(.12,2.2,.24),wood,.76,1.1,-4);A(box(1.64,.12,.24),wood,0,2.26,-4);
+ A(box(1.4,2.15,.08),0xa9743e,0,1.07,-3.95);A(box(.5,.9,.04),0x93612f,0,1.5,-3.9);A(new T.SphereGeometry(.06,8,6),0xffd45c,.5,1.05,-3.88);
+ A(box(1.2,.03,.6),0x8e5cc8,0,.015,-3.4);
+ [-1,1].forEach(sd=>{const x=sd*4.95;A(box(.08,1.5,1.7),wood,x,1.9,-.5);
+  const gl=new T.Mesh(box(.06,1.3,1.5),new T.MeshBasicMaterial({color:0xcfeeff}));gl.position.set(ROOMX+sd*4.92,1.9,ROOMZ-.5);homeG.add(gl);
+  A(box(.07,.08,1.5),wood,sd*4.91,1.9,-.5);A(box(.07,1.3,.08),wood,sd*4.91,1.9,-.5)});
+ const er=new T.Mesh(new T.TorusGeometry(.8,.07,8,36),new T.MeshBasicMaterial({color:0xffa94d}));er.rotation.x=Math.PI/2;er.position.set(HOME_EXIT.x,.08,HOME_EXIT.z);homeG.add(er);HOME_EXIT.ring=er}
+function makeFurn(k){const g=new T.Group(),P=(geo,c,x,y,z,sh=true)=>{const m=new T.Mesh(geo,typeof c==='number'?lam(c):c);m.position.set(x,y,z);m.castShadow=sh;m.receiveShadow=true;g.add(m);return m},
+  S=(r,c,x,y,z)=>P(new T.SphereGeometry(r,12,8),c,x,y,z),legs=(w,d,h,t,c)=>[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>P(box(t,h,t),c,a*w,h/2,b*d)),wood=0xb9824a,dark=0x6f4a29;
+ if(k==='chair'){P(box(.7,.1,.7),wood,0,.5,0);legs(.3,.3,.5,.08,dark);P(box(.7,.7,.08),wood,0,.9,-.31);P(box(.56,.08,.56),0xe8675a,0,.59,0)}
+ else if(k==='table'){P(box(1.7,.1,1.05),0xc08a4a,0,.8,0);legs(.75,.42,.78,.1,dark);S(.13,0xe0282a,-.35,.98,.1);P(cyl(.1,.08,.2,10),0xffffff,.4,.95,-.05);P(new T.SphereGeometry(.07,8,6),0xf07ab0,.4,1.1,-.05)}
+ else if(k==='sofa'){P(box(2.2,.45,.95),0x4f8fd6,0,.4,0);P(box(2.2,.8,.28),0x3f7fc6,0,.95,-.34);[-1,1].forEach(q=>P(box(.26,.7,.95),0x3f7fc6,q*1.0,.62,0));[-1,1].forEach(q=>P(box(.88,.16,.72),0x6aa8ee,q*.45,.7,.08));P(box(2.3,.15,1.05),0x2f5f96,0,.08,0)}
+ else if(k==='bed'){P(box(1.5,.3,2.2),wood,0,.25,0);P(box(1.4,.25,2.05),0xffffff,0,.5,.02);P(box(1.42,.12,1.3),0xf07ab0,0,.66,.4);P(box(.9,.18,.45),0xfff1c0,0,.7,-.75);P(box(1.6,1.0,.12),dark,0,.8,-1.1);legs(.7,1.05,.12,.12,dark)}
+ else if(k==='rug'){P(cyl(1.25,1.25,.03,28),0xe8675a,0,.02,0,false);P(cyl(.9,.9,.035,28),0xfff1c0,0,.025,0,false);P(cyl(.5,.5,.04,24),0x4fb3a5,0,.03,0,false)}
+ else if(k==='bookshelf'){P(box(1.4,2,.06),0x6f4a29,0,1,-.17);[-.66,.66].forEach(x=>P(box(.08,2,.4),wood,x,1,0));[.04,.5,1.0,1.5,1.96].forEach(y=>P(box(1.4,.08,.4),wood,0,y,0));
+  const BC=[0xe0282a,0x1d74d6,0xffd92e,0x3fae4a,0x8e5cc8,0xff8c2e,0xf07ab0];[.08,.54,1.04].forEach((y,j)=>{let x=-.55;for(let i=0;x<.5;i++){const w=.07+(i*7+j*3)%3*.025,h=.28+(i*5+j)%4*.05;P(box(w,h,.26),BC[(i+j*2)%7],x+w/2,y+h/2+.02,0);x+=w+.012}})}
+ else if(k==='tv'){P(box(1.5,.5,.55),wood,0,.25,0);P(cyl(.08,.1,.15,8),0x33404a,0,.58,0);P(box(1.35,.85,.1),0x1b1f27,0,1.1,0);P(box(1.2,.7,.02),new T.MeshLambertMaterial({color:0x7fd0ff,emissive:0x2a7fb0}),0,1.1,.06,false);P(new T.SphereGeometry(.03,6,4),0xff5252,.6,.72,.06,false)}
+ else if(k==='lamp'){P(cyl(.28,.32,.06,12),0x33404a,0,.03,0);P(cyl(.035,.035,1.5,6),0x33404a,0,.8,0);const sh=P(cyl(.2,.35,.42,12),new T.MeshLambertMaterial({color:0xfff1a0,emissive:0xffc040}),0,1.7,0,false)}
+ else if(k==='plant'){P(cyl(.3,.22,.45,10),0xc46a3c,0,.225,0);P(cyl(.28,.28,.04,10),0x4a2f1c,0,.45,0);
+  for(let i=0;i<7;i++){const a=i/7*6.283,m=P(new T.SphereGeometry(.18,8,6),i%2?0x3fae4a:0x2f9a3a,Math.cos(a)*.14,.9,Math.sin(a)*.14);m.scale.set(.7,2.6,.7);m.rotation.set(Math.sin(a)*.45,0,-Math.cos(a)*.45)}
+  const c=P(new T.SphereGeometry(.18,8,6),0x2f9a3a,0,1.05,0);c.scale.set(.8,3,.8)}
+ else if(k==='fridge'){P(box(.9,1.9,.8),0xeef3f6,0,.95,0);P(box(.92,.03,.82),0xb8c4cc,0,1.3,0);P(box(.05,.35,.05),0x8a949c,.33,1.55,.43);P(box(.05,.35,.05),0x8a949c,.33,.95,.43);P(box(.14,.14,.02),0xf07ab0,-.25,1.6,.41,false);P(box(.14,.14,.02),0xffd92e,-.05,1.45,.41,false)}
+ else if(k==='piano'){P(box(1.8,1.0,.7),0x2b2b33,0,.5,-.1);P(box(1.7,.06,.3),0xffffff,0,.94,.3);for(let i=0;i<8;i++)if(i!==3)P(box(.07,.06,.17),0x111111,-.7+i*.2,.98,.24,false);P(box(1.0,.5,.05),0x2b2b33,0,1.25,-.3).rotation.x=-.25;P(cyl(.28,.28,.1,14),0x8a5a32,0,.5,.95);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>P(cyl(.03,.03,.5,5),0x6f4a29,a*.18,.25,.95+b*.18))}
+ else if(k==='teddy'){S(.32,0xb8793f,0,.34,0);S(.24,0xb8793f,0,.78,.02);[-1,1].forEach(q=>{S(.09,0xb8793f,q*.18,.98,0);S(.1,0xb8793f,q*.34,.4,.05);S(.12,0xb8793f,q*.2,.1,.2);S(.03,0x222222,q*.09,.82,.21)});S(.1,0xe8c9a0,0,.74,.2);S(.035,0x333333,0,.77,.29);S(.12,0xe0282a,0,.55,.2).scale.set(1.5,.5,.5)}
+ else if(k==='fishtank'){P(box(1.1,.55,.55),wood,0,.275,0);P(box(.96,.06,.42),0xd9c9a0,0,.58,0,false);
+  P(box(1.0,.6,.46),new T.MeshLambertMaterial({color:0x8fd3ff,transparent:true,opacity:.35,depthWrite:false}),0,.88,0,false);
+  [-.3,.25].forEach(x=>{const w=P(cyl(.02,.02,.4,4),0x3fae4a,x,.8,-.1,false);w.rotation.z=x*.3});
+  g.userData.fish=[0,1].map(i=>{const m=S(.08,i?0xff8c2e:0xffd92e,i?.2:-.2,.8+i*.12,.02);m.scale.set(1.7,1,.7);m.castShadow=false;return m});g.userData.fx=[-.2,.2]}
+ else if(k==='painting'){P(box(1.25,.95,.06),0x8a5a32,0,0,0,false);P(box(1.1,.8,.07),0xbfe6ff,0,0,.005,false);
+  const sun=P(cyl(.14,.14,.08,16),0xffd92e,.28,.18,.04,false);sun.rotation.x=Math.PI/2;P(box(1.1,.25,.075),0x6cab44,0,-.28,.01,false);P(box(.25,.2,.08),0xd2a56c,-.25,-.1,.02,false);P(cone(.2,.15,4),0xe0282a,-.25,.07,.02,false).rotation.y=Math.PI/4}
+ else if(k==='clock'){const f=P(cyl(.42,.42,.08,24),0x8a5a32,0,0,0,false);f.rotation.x=Math.PI/2;const fc=P(cyl(.36,.36,.09,24),0xffffff,0,0,.005,false);fc.rotation.x=Math.PI/2;
+  for(let i=0;i<12;i++){const a=i/12*6.283;P(box(.025,i%3?.05:.09,.02),0x33261a,Math.sin(a)*.3,Math.cos(a)*.3,.055,false).rotation.z=-a}
+  const hand=(len,w,c)=>{const pv=new T.Group();pv.position.z=.07;g.add(pv);const m=new T.Mesh(box(w,len,.02),lam(c));m.position.y=len/2-.03;pv.add(m);return pv};
+  g.userData.hh=hand(.2,.045,0x33261a);g.userData.mh=hand(.3,.03,0x33261a)}
+ return g}
+/* 擺放:房間裡的家具 */
+const homeDoorZone=(x,z,r)=>Math.hypot(x-ROOMX,z-(ROOMZ-3.4))<1.6+r;
+function canPlaceHome(k,x,z){const r=FURN[k][4],lx=x-ROOMX,lz=z-ROOMZ;
+ if(isWall(k))return Math.abs(lx)<RW-1&&Math.abs(lx)>1.2&&!furn.some(f=>isWall(f.k)&&Math.abs(f.x-x)<1.4);
+ return Math.abs(lx)<=RW-r-.15&&lz>=-RD+r+.15&&lz<=3.6&&!homeDoorZone(x,z,r)&&!furn.some(f=>{const rr=FURN[f.k][4];return r>0&&rr>0&&Math.hypot(x-f.x,z-f.z)<r+rr-.15})}
+function putFurn(k,x,z,ry){const g=makeFurn(k);g.position.set(x,isWall(k)?FURN[k][7]:0,isWall(k)?ROOMZ-RD+.1:z);g.rotation.y=ry;homeG.add(g);const d={k,g,x,z:isWall(k)?ROOMZ-RD+.1:z,ry};furn.push(d);return d}
+const saveFurn=()=>{SAVE.home=furn.map(d=>({k:d.k,x:+(d.x-ROOMX).toFixed(2),z:+(d.z-ROOMZ).toFixed(2),ry:+d.ry.toFixed(2)}));persist()};
+(SAVE.home||[]).forEach(d=>FURN[d.k]&&putFurn(d.k,ROOMX+d.x,ROOMZ+d.z,d.ry));
+const homeWalk=(x,z)=>Math.abs(x-ROOMX)<RW-.5&&z>ROOMZ-RD+.6&&z<ROOMZ+RD-.1&&!furn.some(f=>{const r=FURN[f.k][4];return r>0&&Math.hypot(x-f.x,z-f.z)<r*.85+.3});
+function setHome(on){inHome=on;homeG.visible=on;document.body.classList.toggle('inhome',on);if(on){yaw=0;pitch=.74;zoom=1}}
+function enterHome(){if(inHome||quest||auto||placing||act||picking||riding)return;
+ trans('🏠','進到我的家','Welcome home! 歡迎回家',()=>{setHome(true);hero.position.set(ROOMX,0,ROOMZ-1.7);hero.rotation.y=0;overview=false;label();$('hint').hidden=true;$('bubble').hidden=true;near=null;$('go').hidden=true;first=true;say('Welcome home!',heroKey);bubble('🏠 歡迎回家!買家具把房間佈置成你喜歡的樣子 🛍️',5)},900)}
+function leaveHome(){if(!inHome||placing||picking||act)return;
+ trans('🌳','走出我的家','See you later! 等等見',()=>{setHome(false);const ry=-.3;hero.position.set(HOME_DOOR.x,0,HOME_DOOR.z);hero.rotation.y=ry;yaw=ry+Math.PI;pitch=.65;zoom=1;near=null;$('go').hidden=true;first=true},700)}
+let selFurn=null;
+function tapFurn(f){if(placing||picking||act||auto)return;if(Math.hypot(f.x-hero.position.x,f.z-hero.position.z)>9)return;
+ selFurn=f;$('dmove').hidden=false;const[zh,en,emo]=FURN[f.k];bubble(`${emo} ${zh} ${en}`,3);say(en);setTimeout(()=>{if(selFurn===f){selFurn=null;if(!act)$('dmove').hidden=true}},5000)}
+function updateHome(t){if(!inHome)return;HOME_EXIT.ring.scale.setScalar(1+Math.sin(t*3)*.07);
+ furn.forEach(f=>{const u=f.g.userData;if(u.fish)u.fish.forEach((m,i)=>{m.position.x=u.fx[i]+Math.sin(t*.8+i*2.2)*.28;m.rotation.y=Math.cos(t*.8+i*2.2)>0?0:Math.PI});
+  if(u.hh){const d=new Date(),mm=d.getMinutes()+d.getSeconds()/60;u.hh.rotation.z=-((d.getHours()%12)+mm/60)/12*6.283;u.mh.rotation.z=-mm/60*6.283}})}
+
 const decos=[];let placing=null;
 function putDeco(k,x,z,ry){const g=makeDeco(k);g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);const sol=[x,z,DECO[k][4]];solid.push(sol);const d={k,g,x,z,ry,sol};decos.push(d);return d}
 const saveDeco=()=>{SAVE.deco=decos.map(d=>({k:d.k,x:+d.x.toFixed(2),z:+d.z.toFixed(2),ry:+d.ry.toFixed(2)}));persist()};
 (SAVE.deco||[]).forEach(d=>DECO[d.k]&&putDeco(d.k,d.x,d.z,d.ry));
 const placeRing=new T.Mesh(new T.RingGeometry(.9,1.1,32),new T.MeshBasicMaterial({color:0x8fd06a,transparent:true,opacity:.8,side:T.DoubleSide}));placeRing.rotation.x=-Math.PI/2;placeRing.visible=false;scene.add(placeRing);
-function canPlace(k,x,z){const r=DECO[k][4],I=islandAt(x,z,r+.3);
- return !!I&&U(I.lv)&&!inWater(x,z,r)&&!bridgeAt(x,z,r)&&!solid.some(([a,b,rr,l])=>U(l)&&Math.hypot(x-a,z-b)<rr+r)&&!ALL.some(s=>Math.hypot(s.x-x,s.z-z)<2.2+r)&&Math.hypot(SM.x-x,SM.z-z)>1.5+r}
+function canPlace(k,x,z){if(isF(k))return canPlaceHome(k,x,z);const r=DECO[k][4],I=islandAt(x,z,r+.3);
+ return !!I&&U(I.lv)&&!inWater(x,z,r)&&!bridgeAt(x,z,r)&&!solid.some(([a,b,rr,l])=>U(l)&&Math.hypot(x-a,z-b)<rr+r)&&!ALL.some(s=>Math.hypot(s.x-x,s.z-z)<2.2+r)&&Math.hypot(SM.x-x,SM.z-z)>1.5+r&&Math.hypot(HOME_DOOR.x-x,HOME_DOOR.z-z)>2.4+r}
 function startPlace(k,isNew,d){placing={k,isNew,d,ry:d?d.ry:hero.rotation.y+Math.PI,ok:false};
- if(d){solid.splice(solid.indexOf(d.sol),1);decos.splice(decos.indexOf(d),1);placing.g=d.g}else{placing.g=makeDeco(k);scene.add(placing.g)}
+ if(d){if(isF(k))furn.splice(furn.indexOf(d),1);else{solid.splice(solid.indexOf(d.sol),1);decos.splice(decos.indexOf(d),1)}placing.g=d.g}else{placing.g=isF(k)?makeFurn(k):makeDeco(k);(isF(k)?homeG:scene).add(placing.g)}
  placeRing.visible=true;overview=false;label();document.body.classList.add('placing');$('place').hidden=false;$('pputaway').hidden=isNew;
- const[zh,en,emo]=DECO[k];$('ptext').textContent=`${emo} ${zh} ${en}:走到想放的地方,按「放這裡」`;say(en)}
+ const[zh,en,emo]=PIECE(k);$('ptext').textContent=`${emo} ${zh} ${en}:${isWall(k)?'走到牆壁前面':'走到想放的地方'},按「放這裡」`;say(en)}
 function endPlace(){placeRing.visible=false;document.body.classList.remove('placing');$('place').hidden=true;placing=null}
-$('pput').onclick=()=>{const p=placing;if(!p||!p.ok)return;scene.remove(p.g);dispose(p.g);putDeco(p.k,p.g.position.x,p.g.position.z,p.ry);saveDeco();endPlace();tone(784,.2,.1);bubble(`放好了!${DECO[p.k][1]}`)};
+const rmG=g=>(g.parent||scene).remove(g),putAny=(k,x,z,ry)=>isF(k)?putFurn(k,x,z,ry):putDeco(k,x,z,ry),saveAny=k=>isF(k)?saveFurn():saveDeco();
+$('pput').onclick=()=>{const p=placing;if(!p||!p.ok)return;rmG(p.g);dispose(p.g);putAny(p.k,p.g.position.x,p.g.position.z,p.ry);saveAny(p.k);endPlace();tone(784,.2,.1);bubble(`放好了!${PIECE(p.k)[1]}`)};
 $('pturn').onclick=()=>{if(placing)placing.ry+=Math.PI/4};
-$('pcancel').onclick=()=>{const p=placing;if(!p)return;scene.remove(p.g);dispose(p.g);
- if(p.isNew){gems+=DECO[p.k][3];persist();showScore()}else putDeco(p.k,p.d.x,p.d.z,p.d.ry);endPlace()};
-$('pputaway').onclick=()=>{const p=placing;if(!p||p.isNew)return;scene.remove(p.g);dispose(p.g);gems+=DECO[p.k][3];saveDeco();showScore();endPlace();bubble(`收起來了,退回 ${DECO[p.k][3]} 💎`)};
+$('pcancel').onclick=()=>{const p=placing;if(!p)return;rmG(p.g);dispose(p.g);
+ if(p.isNew){gems+=PIECE(p.k)[3];persist();showScore()}else putAny(p.k,p.d.x,p.d.z,p.d.ry);endPlace()};
+$('pputaway').onclick=()=>{const p=placing;if(!p||p.isNew)return;rmG(p.g);dispose(p.g);gems+=PIECE(p.k)[3];saveAny(p.k);showScore();endPlace();bubble(`收起來了,退回 ${PIECE(p.k)[3]} 💎`)};
 function updatePlace(){const p=placing;if(!p)return;const a=hero.rotation.y,x=hero.position.x+Math.sin(a)*2.2,z=hero.position.z+Math.cos(a)*2.2;
- p.g.position.set(x,0,z);p.g.rotation.y=p.ry;placeRing.position.set(x,.06,z);p.ok=canPlace(p.k,x,z);placeRing.material.color.setHex(p.ok?0x8fd06a:0xe8775c);$('pput').disabled=!p.ok}
+ const wl=isWall(p.k),pz=wl?ROOMZ-RD+.1:z;p.g.position.set(x,wl?FURN[p.k][7]:0,pz);p.g.rotation.y=p.ry;placeRing.position.set(x,.06,pz);p.ok=canPlace(p.k,x,z);placeRing.material.color.setHex(p.ok?0x8fd06a:0xe8775c);$('pput').disabled=!p.ok}
 
 /* 商店 */
 function openShop(){picking=true;document.body.classList.add('picking');$('shop').hidden=false;$('smsg').textContent='玩英文任務、做小任務賺 💎,換島上的裝飾!';renderShop();$('sclose').focus()}
 function closeShop(){picking=false;document.body.classList.remove('picking');$('shop').hidden=true}
 function renderShop(){$('sgems').textContent=`你有 ${gems} 💎`;
+ if(inHome){$('smsg').textContent='買家具,把房間佈置成你喜歡的樣子!';
+  $('slist').innerHTML=`<h3 class="sh">🛋️ 房間家具 furniture</h3>${Object.entries(FURN).map(([k,[zh,en,emo,pr]])=>`<button type="button" data-k="${k}"><span class="emo">${emo}</span>${zh}<small>${en}</small><b>${pr} 💎</b></button>`).join('')}`;
+  $('slist').querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,[zh,en,,pr]=FURN[k];say(en);
+   if(gems<pr){$('smsg').textContent=`${zh} 要 ${pr} 💎,還差 ${pr-gems} 💎,去玩英文任務、做小任務賺寶石吧!`;return}
+   gems-=pr;persist();showScore();closeShop();startPlace(k,true)});return}
  const it=([k,[zh,en,emo,pr]])=>`<button type="button" data-k="${k}"><span class="emo">${emo}</span>${zh}<small>${en}</small><b>${pr} 💎</b></button>`,E=Object.entries(DECO);
- $('slist').innerHTML=`<h3 class="sh">🌳 島上裝飾 decorations</h3>${E.filter(e=>!e[1][5]).map(it).join('')}<h3 class="sh">🎉 節日裝飾 holidays</h3>${E.filter(e=>e[1][5]).map(it).join('')}`;
+ $('slist').innerHTML=`<div class="sh" style="grid-column:1/-1;background:#fff1c9;border-radius:12px;padding:8px 10px;font-weight:700">🏠 想買家具?走進主島木屋門口的「我的家」,就能買家具佈置房間!</div><h3 class="sh">🌳 島上裝飾 decorations</h3>${E.filter(e=>!e[1][5]).map(it).join('')}<h3 class="sh">🎉 節日裝飾 holidays</h3>${E.filter(e=>e[1][5]).map(it).join('')}`;
  $('slist').querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,[zh,en,,pr]=DECO[k];say(en);
   if(gems<pr){$('smsg').textContent=`${zh} 要 ${pr} 💎,還差 ${pr-gems} 💎,去玩英文任務、做小任務賺寶石吧!`;return}
   gems-=pr;persist();showScore();closeShop();startPlace(k,true)})}
@@ -2073,7 +2162,7 @@ function enter(key,pre){const I=ISL.find(i=>i.key===key)||FOREST;
  trans(DOOR[I.key][0],`前往${I.name}`,goHello(),()=>{if(pre)pre();$('pick').hidden=true;$('bubble').hidden=true;$('hint').hidden=true;picking=false;document.body.classList.remove('picking');
   showMarks();overview=false;label();goIsle(I.key);first=true;until.wave=performance.now()/1000+3.5;if(pendingPicks()>0)setTimeout(openIslePick,1500)})}
 const HOMEMSG=['休息一下,等等再出發!','今天表現得很棒喔!','想換個島嶼冒險嗎?','換套衣服再出發吧!','你的島嶼越來越漂亮了!'];
-function goHome(){if(quest||placing||picking)return;if(act)endAct();trans('🏠','回到首頁',HOMEMSG[Math.random()*HOMEMSG.length|0],()=>{$('bubble').hidden=true;openPick()},900)}
+function goHome(){if(quest||placing||picking)return;if(act)endAct();trans('🏠','回到首頁',HOMEMSG[Math.random()*HOMEMSG.length|0],()=>{if(inHome)setHome(false);$('bubble').hidden=true;openPick()},900)}
 function openPick(){picking=true;document.body.classList.add('picking');$('pick').hidden=false;$('pick').classList.toggle('back',BACK);
  $('hello').textContent=makeHello();$('pickT').textContent=BACK?'歡迎回來!':'選擇你的角色';
  document.querySelectorAll('.who').forEach(b=>b.setAttribute('aria-pressed',BACK&&b.dataset.who===heroKey));renderDoor();
@@ -2100,7 +2189,7 @@ function renderDress(){
  $('dtabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{dtab=b.dataset.k;renderDress();$('dsay').textContent=dtab==='acc'&&fit.acc==='none'?'選一個配件吧!':dtab==='hair'&&fit.hair==='none'?'選一個髮型吧!':'點一個顏色,聽聽英文怎麼說!'});
  $('dstyles').querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.s,go=()=>{if(dtab==='bottom')fit.style=k;else if(dtab==='hair')fit.hair=k;else fit.acc=k;applyFit();saveFit();renderDress();announce()};locked(k)?offer(k,go):go()});
  $('dcolors').querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.c,go=()=>{fit[colorKey(dtab)]=k;applyFit();saveFit();renderDress();announce()};locked(k)?offer(k,go):go()})}
-function openDress(){spin=spinTo=0;ALL.forEach(x=>x.label.visible=false);dressing=true;picking=true;document.body.classList.add('picking');$('dress').hidden=false;dtab='shirt';renderDress();$('dsay').textContent='點一個顏色,聽聽英文怎麼說!';
+function openDress(){spin=spinTo=0;ALL.forEach(x=>x.label.visible=false);HOME_DOOR.label.visible=false;dressing=true;picking=true;document.body.classList.add('picking');$('dress').hidden=false;dtab='shirt';renderDress();$('dsay').textContent='點一個顏色,聽聽英文怎麼說!';
  overview=false;label();$('ddone').focus()}
 function finishDress(){if(dressGo){if(fxBusy)return;dressGo=false;saveFit();return enter(SAVE.isle||'forest',()=>{dressing=false;$('dress').hidden=true})}
  dressing=false;showMarks();picking=false;document.body.classList.remove('picking');$('dress').hidden=true;saveFit();
@@ -2111,13 +2200,13 @@ $('tl').onclick=()=>{spinTo+=Math.PI/2;say('Turn left!')};$('tr').onclick=()=>{s
 $('swap').onclick=goHome;
 /* 右下角視角按鈕:按住持續轉動 */
 let camHold=null;const camReset=()=>{yaw=hero.rotation.y+Math.PI;pitch=.65;zoom=1};
-function camStep(a,s){if(quest)return;if(a==='l')yaw+=1.8*s;else if(a==='r')yaw-=1.8*s;else if(a==='u')pitch=Math.min(1.35,pitch+.9*s);else if(a==='d')pitch=Math.max(.2,pitch-.9*s);
+function camStep(a,s){if(quest||inHome)return;if(a==='l')yaw+=1.8*s;else if(a==='r')yaw-=1.8*s;else if(a==='u')pitch=Math.min(1.35,pitch+.9*s);else if(a==='d')pitch=Math.max(.2,pitch-.9*s);
  else if(a==='i')zoom=Math.max(.75,zoom*(1-1.2*s));else if(a==='o')zoom=Math.min(1.6,zoom*(1+1.2*s))}
 document.querySelectorAll('#cam button').forEach(b=>{const a=b.dataset.a;
  b.addEventListener('pointerdown',e=>{e.preventDefault();if(a==='0'){camReset();if(overview){overview=false;label()}return}camHold=a;b.classList.add('on')});
  ['pointerup','pointerleave','pointercancel'].forEach(n=>b.addEventListener(n,()=>{if(camHold===a)camHold=null;b.classList.remove('on')}));
  b.addEventListener('click',e=>{if(e.detail===0){if(a==='0')camReset();else camStep(a,.25)}})});
-$('dmove').onclick=()=>{const d=actDeco;$('dmove').hidden=true;endAct();if(d&&decos.includes(d))startPlace(d.k,false,d)};
+$('dmove').onclick=()=>{if(inHome&&selFurn&&furn.includes(selFurn)){const f=selFurn;selFurn=null;$('dmove').hidden=true;startPlace(f.k,false,f);return}const d=actDeco;$('dmove').hidden=true;endAct();if(d&&decos.includes(d))startPlace(d.k,false,d)};
 addEventListener('keydown',e=>{if(e.code!=='Escape'||!picking)return;if(!$('dress').hidden)finishDress();else if(!$('pick').hidden){if(BACK)enter(SAVE.isle||'forest');else{$('pick').hidden=true;openDress()}}else if(!$('shop').hidden)closeShop()});
 {const t=dayStr(new Date()),y=dayStr(new Date(Date.now()-864e5));if(SAVE.day!==t){SAVE.streak=SAVE.day===y?(SAVE.streak||1)+1:1;SAVE.day=t;streakGift=SAVE.streak%7===0?5:SAVE.streak===3?3:0;gems+=streakGift;persist()}}
 {let k='boy';try{k=localStorage.getItem('hero')||'boy'}catch(e){}wear(k)}openPick();
@@ -2308,8 +2397,10 @@ function frame(now){
  ALL.forEach((s,i)=>{s.ring.scale.setScalar(1+Math.sin(t*3+i)*.07);if(s.chore)s.ring.material.color.setHex(coolLeft(s)?0x9aa3a8:0x7ee8fa);
   s.gems.forEach((g,j)=>{g.rotation.y=t*2;g.position.y=1.4+Math.sin(t*2+i+j)*.18});
   if(free&&!overview&&!placing&&markOk(s)&&Math.hypot(s.x-hero.position.x,s.z-hero.position.z)<2)found=s});
+ if(!found&&free&&!overview&&!placing&&(inHome||U(3))){const D=inHome?HOME_EXIT:HOME_DOOR;if(Math.hypot(D.x-hero.position.x,D.z-hero.position.z)<(inHome?1.15:1.9))found=D}
+ if(!inHome&&HOME_DOOR.ring)HOME_DOOR.ring.scale.setScalar(1+Math.sin(t*3)*.07);updateHome(t);
  if(found!==near){near=found;$('go').hidden=!near;if(near)$('hint').hidden=true}
- if(near){const c=near.chore&&coolLeft(near),txt=near.ride?`🎈 坐熱氣球去${near.ride.st.find(s=>s!==near.st).isle.name}`:near.bridge?`${near.name} (${BRIDGE_PRICE} 💎)`:c?`${near.name}:明天再來`:(near.done?'再玩一次:':'開始:')+near.name+(near.chore?` (+2 💎 · 今天剩 ${choreLeft(near)} 次)`:'');if($('go').textContent!==txt)$('go').textContent=txt}
+ if(near){const c=near.chore&&coolLeft(near),txt=near.home?(near.home==='in'?'🏠 進去我的家 Go in':'🚪 走出去 Go out'):near.ride?`🎈 坐熱氣球去${near.ride.st.find(s=>s!==near.st).isle.name}`:near.bridge?`${near.name} (${BRIDGE_PRICE} 💎)`:c?`${near.name}:明天再來`:(near.done?'再玩一次:':'開始:')+near.name+(near.chore?` (+2 💎 · 今天剩 ${choreLeft(near)} 次)`:'');if($('go').textContent!==txt)$('go').textContent=txt}
  for(let i=sparks.length-1;i>=0;i--){const p=sparks[i];p.life-=dt;p.vy-=4*dt;p.m.position.x+=p.vx*dt;p.m.position.y+=p.vy*dt;p.m.position.z+=p.vz*dt;p.m.scale.setScalar(Math.max(.01,p.life));
   if(p.life<=0){scene.remove(p.m);p.m.geometry.dispose();p.m.material.dispose();sparks.splice(i,1)}}
  drops.forEach(([d,v])=>{d.position.y-=v*dt;if(d.position.y<-13)d.position.y=0});
@@ -2323,6 +2414,7 @@ function frame(now){
  if(here&&here!==curIsland){curIsland=here;const hi=`歡迎來到${here.name}!`;if($('bubble').hidden)bubble(hi);else setTimeout(()=>bubble(hi),2600)}
  const sky=(overview&&!quest?FOREST:curIsland).sky;skyNow[0].lerp(skyTo[0].set(sky[0]),1-Math.exp(-dt*2));skyNow[1].lerp(skyTo[1].set(sky[1]),1-Math.exp(-dt*2));
  envTick(dt,t);const SK=envSky(skyNow[0],skyNow[1]),bg=`linear-gradient(#${SK[0].getHexString()},#${SK[1].getHexString()})`;if(bg!==skyCss){skyCss=bg;document.body.style.background=bg}
+if(inHome){yaw=0;pitch=.74;zoom=1}
  let dist,p=dressing?.18:pitch;
  if(dressing){const H=innerHeight,W=innerWidth,bx=$('dbox'),ft=2*Math.tan(camera.fov*Math.PI/360),side=W>H&&H<=520;
   if(side){const fx=Math.max(.3,(W-bx.offsetWidth-16)/W),fr=(H-60)/H;dist=Math.min(14,Math.max(4.5,2.9/(.8*fr*ft),2.4/(.8*fx*ft*camera.aspect)));
@@ -2331,6 +2423,7 @@ function frame(now){
    dist=Math.min(20,Math.max(5.5,2.9/(.78*fr*ft),2.6/(.8*ft*camera.aspect)));goal.copy(hero.position).y+=1.3-(.5-c)*ft*dist}}
  else if(quest){goal.copy(quest.cam.target);dist=quest.cam.dist*Math.max(1,.9/camera.aspect)*zoom}
  else if(overview){const o=ovNow();goal.set(o[0],-2,o[1]);dist=o[2]*Math.max(1,.95/camera.aspect)*zoom}
+ else if(inHome){goal.set(ROOMX+(hero.position.x-ROOMX)*.5,1.1,ROOMZ+.3+(hero.position.z-ROOMZ-.3)*.5);dist=Math.min(17,Math.max(10.5,13.3/camera.aspect))}
  else{goal.copy(hero.position).y+=1.5;dist=13*zoom}
  const k=first?1:1-Math.exp(-dt*6);
  look.lerp(goal,k);
