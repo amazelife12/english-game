@@ -167,7 +167,7 @@ canvas{position:fixed;inset:0;display:block;touch-action:none}
 #beatbox .c.on{background:#ffe066;transform:scale(1.08)}#beatbox .c.on i{background:#ff6f91}
 #beatbox .tap{font:800 30px system-ui,sans-serif;padding:16px 48px;border-radius:40px;border:4px solid #7a4fc0;background:#fff;color:#7a4fc0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #beatbox .tap.go{background:#ffd45c;animation:bpulse .9s infinite}#beatbox .tap:disabled{opacity:.45}@keyframes bpulse{50%{transform:scale(1.07)}}
-.inhome #next,.inhome #view,.inhome #cam,.inhome #hint{display:none!important}
+.inhome #next,.inhome #view,.inhome #hint{display:none!important}
 </style>
 <div id="score" class="chip">水晶 0 / 8</div>
 <a id="home" class="chip" href="games.html">2D 小遊戲</a>
@@ -1974,20 +1974,20 @@ const FURN={chair:['椅子','a chair','🪑',2,.45],plant:['盆栽','a plant','�
 const isF=k=>!!FURN[k],PIECE=k=>DECO[k]||FURN[k],isWall=k=>isF(k)&&FURN[k][6]==='wall';
 const homeG=new T.Group();homeG.visible=false;scene.add(homeG);const furn=[];
 const RW=5,RD=4;/* 房間半寬、半深:左右 ±5、前後 ±4 */
-{const A=(geo,c,x,y,z)=>{const m=add(geo,c,ROOMX+x,y,ROOMZ+z,homeG,false);return m};
+const homeWalls={b:new T.Group(),f:new T.Group(),l:new T.Group(),r:new T.Group()};Object.values(homeWalls).forEach(g=>homeG.add(g));
+{const A=(geo,c,x,y,z,par=homeG)=>add(geo,c,ROOMX+x,y,ROOMZ+z,par,false),glass=(w,h,d,x,y,z,par)=>{const m=new T.Mesh(box(w,h,d),new T.MeshBasicMaterial({color:0xcfeeff}));m.position.set(ROOMX+x,y,ROOMZ+z);par.add(m)};
  const gnd=A(new T.CircleGeometry(60,40),0xeadfc8,0,-.08,0);gnd.rotation.x=-Math.PI/2;
  for(let i=0;i<8;i++)A(box(10,.12,.96),i%2?0xcf9d63:0xc48f55,0,-.06,-3.5+i);
- /* 牆:後牆中間留門洞,左右牆各一扇窗 */
- const wall=0xf6e7c6,low=0xd9b98a,wood=0x8a5a32;
- [-2.9,2.9].forEach(x=>{A(box(4.2,3.4,.2),wall,x,1.7,-4.1);A(box(4.2,1,.06),low,x,.5,-3.97)});
- A(box(1.6,1.2,.2),wall,0,2.8,-4.1);
- [-5.1,5.1].forEach(x=>{A(box(.2,3.4,8.4),wall,x,1.7,0);A(box(.06,1,8.4),low,x>0?4.97:-4.97,.5,0)});
- A(box(.12,2.2,.24),wood,-.76,1.1,-4);A(box(.12,2.2,.24),wood,.76,1.1,-4);A(box(1.64,.12,.24),wood,0,2.26,-4);
- A(box(1.4,2.15,.08),0xa9743e,0,1.07,-3.95);A(box(.5,.9,.04),0x93612f,0,1.5,-3.9);A(new T.SphereGeometry(.06,8,6),0xffd45c,.5,1.05,-3.88);
+ /* 牆分成 後/前/左/右 四組:鏡頭轉到哪一面,那一面的牆就藏起來,才不會擋住房間 */
+ const wall=0xf6e7c6,low=0xd9b98a,wood=0x8a5a32,WB=homeWalls.b,WF=homeWalls.f,WL=homeWalls.l,WR=homeWalls.r;
+ [-2.9,2.9].forEach(x=>{A(box(4.2,3.4,.2),wall,x,1.7,-4.1,WB);A(box(4.2,1,.06),low,x,.5,-3.97,WB)});
+ A(box(1.6,1.2,.2),wall,0,2.8,-4.1,WB);
+ A(box(.12,2.2,.24),wood,-.76,1.1,-4,WB);A(box(.12,2.2,.24),wood,.76,1.1,-4,WB);A(box(1.64,.12,.24),wood,0,2.26,-4,WB);
+ A(box(1.4,2.15,.08),0xa9743e,0,1.07,-3.95,WB);A(box(.5,.9,.04),0x93612f,0,1.5,-3.9,WB);A(new T.SphereGeometry(.06,8,6),0xffd45c,.5,1.05,-3.88,WB);
  A(box(1.2,.03,.6),0x8e5cc8,0,.015,-3.4);
- [-1,1].forEach(sd=>{const x=sd*4.95;A(box(.08,1.5,1.7),wood,x,1.9,-.5);
-  const gl=new T.Mesh(box(.06,1.3,1.5),new T.MeshBasicMaterial({color:0xcfeeff}));gl.position.set(ROOMX+sd*4.92,1.9,ROOMZ-.5);homeG.add(gl);
-  A(box(.07,.08,1.5),wood,sd*4.91,1.9,-.5);A(box(.07,1.3,.08),wood,sd*4.91,1.9,-.5)});
+ A(box(10.4,3.4,.2),wall,0,1.7,4.1,WF);A(box(10,1,.06),low,0,.5,3.97,WF);A(box(2.0,1.5,.08),wood,0,1.9,3.95,WF);glass(1.8,1.3,.06,0,1.9,3.92,WF);A(box(1.8,.08,.07),wood,0,1.9,3.92,WF);A(box(.08,1.3,.07),wood,0,1.9,3.92,WF);
+ [[-1,WL],[1,WR]].forEach(([sd,par])=>{A(box(.2,3.4,8.4),wall,sd*5.1,1.7,0,par);A(box(.06,1,8.4),low,sd*4.97,.5,0,par);
+  A(box(.08,1.5,1.7),wood,sd*4.95,1.9,-.5,par);glass(.06,1.3,1.5,sd*4.92,1.9,-.5,par);A(box(.07,.08,1.5),wood,sd*4.91,1.9,-.5,par);A(box(.07,1.3,.08),wood,sd*4.91,1.9,-.5,par)});
  const er=new T.Mesh(new T.TorusGeometry(.8,.07,8,36),new T.MeshBasicMaterial({color:0xffa94d}));er.rotation.x=Math.PI/2;er.position.set(HOME_EXIT.x,.08,HOME_EXIT.z);homeG.add(er);HOME_EXIT.ring=er}
 function makeFurn(k){const g=new T.Group(),P=(geo,c,x,y,z,sh=true)=>{const m=new T.Mesh(geo,typeof c==='number'?lam(c):c);m.position.set(x,y,z);m.castShadow=sh;m.receiveShadow=true;g.add(m);return m},
   S=(r,c,x,y,z)=>P(new T.SphereGeometry(r,12,8),c,x,y,z),legs=(w,d,h,t,c)=>[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>P(box(t,h,t),c,a*w,h/2,b*d)),wood=0xb9824a,dark=0x6f4a29;
@@ -2017,15 +2017,42 @@ function makeFurn(k){const g=new T.Group(),P=(geo,c,x,y,z,sh=true)=>{const m=new
   const hand=(len,w,c)=>{const pv=new T.Group();pv.position.z=.07;g.add(pv);const m=new T.Mesh(box(w,len,.02),lam(c));m.position.y=len/2-.03;pv.add(m);return pv};
   g.userData.hh=hand(.2,.045,0x33261a);g.userData.mh=hand(.3,.03,0x33261a)}
  return g}
-/* 擺放:房間裡的家具 */
-const homeDoorZone=(x,z,r)=>Math.hypot(x-ROOMX,z-(ROOMZ-3.4))<1.6+r;
-function canPlaceHome(k,x,z){const r=FURN[k][4],lx=x-ROOMX,lz=z-ROOMZ;
- if(isWall(k))return Math.abs(lx)<RW-1&&Math.abs(lx)>1.2&&!furn.some(f=>isWall(f.k)&&Math.abs(f.x-x)<1.4);
- return Math.abs(lx)<=RW-r-.15&&lz>=-RD+r+.15&&lz<=3.6&&!homeDoorZone(x,z,r)&&!furn.some(f=>{const rr=FURN[f.k][4];return r>0&&rr>0&&Math.hypot(x-f.x,z-f.z)<r+rr-.15})}
-function putFurn(k,x,z,ry){const g=makeFurn(k);g.position.set(x,isWall(k)?FURN[k][7]:0,isWall(k)?ROOMZ-RD+.1:z);g.rotation.y=ry;homeG.add(g);const d={k,g,x,z:isWall(k)?ROOMZ-RD+.1:z,ry};furn.push(d);return d}
+/* 擺放:房間裡的家具。每件家具佔一塊「長方形」地板(半寬、半深、中心往前偏多少),可以轉方向;
+   小東西(泰迪熊、盆栽、立燈、魚缸)能放在桌子、沙發、床、鋼琴、書櫃、冰箱上,所有大家具都能放在地毯上 */
+const FOOT={chair:[.38,.38],table:[.88,.55],sofa:[1.15,.55],bed:[.82,1.18],rug:[1.25,1.25],bookshelf:[.74,.22],tv:[.76,.3],lamp:[.33,.33],plant:[.5,.5],fridge:[.47,.42],piano:[.92,.84,.39],teddy:[.46,.46],fishtank:[.58,.32]};
+const SURF={rug:[.05,1.1,1.1],chair:[.64,.25,.25],table:[.85,.7,.4],sofa:[.78,.95,.4],bed:[.78,.6,.9],piano:[1.0,.8,.25,-.1],bookshelf:[2.04,.6,.15],fridge:[1.9,.35,.3]};
+const CANHOLD={teddy:['rug','chair','sofa','bed','table','piano','bookshelf','fridge'],plant:['rug','table','piano','bookshelf','fridge'],lamp:['rug','table','piano','bookshelf','fridge'],fishtank:['table','bookshelf']};
+const lvlOf=k=>k==='rug'?0:CANHOLD[k]?2:1;
+const obbOf=(k,x,z,ry)=>{const[hw,hd,oz=0]=FOOT[k],c=Math.cos(ry),s=Math.sin(ry);return{x:x+oz*s,z:z+oz*c,hw,hd,c,s}};
+function obbHit(a,b,m=0){const dx=b.x-a.x,dz=b.z-a.z;
+ for(const[ux,uz]of[[a.c,-a.s],[a.s,a.c],[b.c,-b.s],[b.s,b.c]]){
+  const ra=a.hw*Math.abs(ux*a.c-uz*a.s)+a.hd*Math.abs(ux*a.s+uz*a.c),rb=b.hw*Math.abs(ux*b.c-uz*b.s)+b.hd*Math.abs(ux*b.s+uz*b.c);
+  if(Math.abs(dx*ux+dz*uz)>ra+rb-m)return false}
+ return true}
+const obbDist=(px,pz,o)=>{const dx=px-o.x,dz=pz-o.z,lx=dx*o.c-dz*o.s,lz=dx*o.s+dz*o.c;return Math.hypot(Math.max(Math.abs(lx)-o.hw,0),Math.max(Math.abs(lz)-o.hd,0))};
+/* 這個位置底下有沒有能放它的檯面(地毯、桌子…),有的話回傳最高的那個 */
+function supportFor(k,x,z,self){if(k==='rug'||isWall(k))return null;const can=CANHOLD[k]||['rug'];let best=null;
+ furn.forEach(f=>{if(f===self||!can.includes(f.k)||!SURF[f.k])return;const[h,hw,hd,oz=0]=SURF[f.k],c=Math.cos(f.ry),sn=Math.sin(f.ry),dx=x-f.x,dz=z-f.z,lx=dx*c-dz*sn,lz=dx*sn+dz*c-oz;
+  if(Math.abs(lx)<=hw&&Math.abs(lz)<=hd){const top=f.y+h;if(!best||top>best.top)best={f,top}}});return best}
+const layerOf=f=>f.sup&&f.sup.k!=='rug'?f.sup:'floor';
+/* 能不能放在 (x,z):在房間裡面、沒有壓到同一層的別件家具。回傳 {ok,y,sup} */
+function checkHome(k,x,z,ry,self){
+ if(isWall(k))return{ok:Math.abs(x-ROOMX)<RW-1&&Math.abs(x-ROOMX)>1.2&&!furn.some(f=>f!==self&&isWall(f.k)&&Math.abs(f.x-x)<1.4),y:FURN[k][7]};
+ const o=obbOf(k,x,z,ry),ex=Math.abs(o.c)*o.hw+Math.abs(o.s)*o.hd,ez=Math.abs(o.s)*o.hw+Math.abs(o.c)*o.hd;
+ if(Math.abs(o.x-ROOMX)+ex>RW-.05||o.z-ez<ROOMZ-RD+.05||o.z+ez>ROOMZ+RD-.05)return{ok:false,y:0};
+ const sp=supportFor(k,x,z,self),key=sp&&sp.f.k!=='rug'?sp.f:'floor',onTop=key!=='floor';
+ if(k!=='rug'&&!onTop&&obbHit(o,{x:ROOMX,z:ROOMZ-3.3,hw:.9,hd:.7,c:1,s:0}))return{ok:false,y:0};/* 門口要留路 */
+ for(const f of furn){if(f===self||isWall(f.k)||layerOf(f)!==key||(k==='rug')!==(f.k==='rug'))continue;if(obbHit(o,obbOf(f.k,f.x,f.z,f.ry),.04))return{ok:false,y:0}}
+ return{ok:true,y:sp?sp.top:0,sup:sp&&sp.f}}
+/* 每次擺放、搬動後重算高度:沒有檯面的小東西會掉回地上 */
+function resettle(){[...furn].sort((a,b)=>lvlOf(a.k)-lvlOf(b.k)).forEach(f=>{if(isWall(f.k))return;const sp=supportFor(f.k,f.x,f.z,f);f.sup=sp?sp.f:null;f.y=sp?sp.top:0;f.g.position.y=f.y})}
+function putFurn(k,x,z,ry){const g=makeFurn(k),w=isWall(k);if(!w){const o=obbOf(k,x,z,ry),ex=Math.abs(o.c)*o.hw+Math.abs(o.s)*o.hd,ez=Math.abs(o.s)*o.hw+Math.abs(o.c)*o.hd;/* 舊存檔裡超出牆壁的,自動拉回房間裡 */
+  x+=Math.min(0,ROOMX+RW-.05-(o.x+ex))+Math.max(0,ROOMX-RW+.05-(o.x-ex));z+=Math.min(0,ROOMZ+RD-.05-(o.z+ez))+Math.max(0,ROOMZ-RD+.05-(o.z-ez))}
+ g.position.set(x,w?FURN[k][7]:0,w?ROOMZ-RD+.1:z);g.rotation.y=ry;homeG.add(g);const d={k,g,x,z:w?ROOMZ-RD+.1:z,ry,y:0,sup:null};furn.push(d);resettle();return d}
 const saveFurn=()=>{SAVE.home=furn.map(d=>({k:d.k,x:+(d.x-ROOMX).toFixed(2),z:+(d.z-ROOMZ).toFixed(2),ry:+d.ry.toFixed(2)}));persist()};
 (SAVE.home||[]).forEach(d=>FURN[d.k]&&putFurn(d.k,ROOMX+d.x,ROOMZ+d.z,d.ry));
-const homeWalk=(x,z)=>Math.abs(x-ROOMX)<RW-.5&&z>ROOMZ-RD+.6&&z<ROOMZ+RD-.1&&!furn.some(f=>{const r=FURN[f.k][4];return r>0&&Math.hypot(x-f.x,z-f.z)<r*.85+.3});
+/* 角色走路:被擋住的是家具的長方形(加一圈身體寬度);地毯、放在檯面上的東西不會擋路 */
+const homeWalk=(x,z)=>Math.abs(x-ROOMX)<RW-.5&&z>ROOMZ-RD+.6&&z<ROOMZ+RD-.1&&!furn.some(f=>!(isWall(f.k)||f.k==='rug'||layerOf(f)!=='floor')&&obbDist(x,z,obbOf(f.k,f.x,f.z,f.ry))<.3);
 function setHome(on){inHome=on;homeG.visible=on;document.body.classList.toggle('inhome',on);if(on){yaw=0;pitch=.74;zoom=1}}
 function enterHome(){if(inHome||quest||auto||placing||act||picking||riding||fxBusy)return;doorSfx('open');
  trans('🏠','進到我的家','Welcome home! 歡迎回家',()=>{setHome(true);doorSfx('close');hero.position.set(ROOMX,0,ROOMZ-1.7);hero.rotation.y=0;overview=false;label();$('hint').hidden=true;$('bubble').hidden=true;near=null;$('go').hidden=true;first=true;say('Welcome home!',heroKey);bubble('🏠 歡迎回家!買家具把房間佈置成你喜歡的樣子 🛍️',5)},900)}
@@ -2035,6 +2062,7 @@ let selFurn=null;
 function tapFurn(f){if(placing||picking||act||auto)return;if(Math.hypot(f.x-hero.position.x,f.z-hero.position.z)>9)return;
  selFurn=f;$('dmove').hidden=false;const[zh,en,emo]=FURN[f.k];bubble(`${emo} ${zh} ${en}`,3);say(en);setTimeout(()=>{if(selFurn===f){selFurn=null;if(!act)$('dmove').hidden=true}},5000)}
 function updateHome(t){if(!inHome)return;HOME_EXIT.ring.scale.setScalar(1+Math.sin(t*3)*.07);
+ {const cx=camera.position.x-ROOMX,cz=camera.position.z-ROOMZ,W=homeWalls;W.b.visible=!(cz<-RD+.3);W.f.visible=!(cz>RD-.3);W.l.visible=!(cx<-RW+.3);W.r.visible=!(cx>RW-.3)}
  furn.forEach(f=>{const u=f.g.userData;if(u.fish)u.fish.forEach((m,i)=>{m.position.x=u.fx[i]+Math.sin(t*.8+i*2.2)*.28;m.rotation.y=Math.cos(t*.8+i*2.2)>0?0:Math.PI});
   if(u.hh){const d=new Date(),mm=d.getMinutes()+d.getSeconds()/60;u.hh.rotation.z=-((d.getHours()%12)+mm/60)/12*6.283;u.mh.rotation.z=-mm/60*6.283}})}
 
@@ -2043,10 +2071,10 @@ function putDeco(k,x,z,ry){const g=makeDeco(k);g.position.set(x,0,z);g.rotation.
 const saveDeco=()=>{SAVE.deco=decos.map(d=>({k:d.k,x:+d.x.toFixed(2),z:+d.z.toFixed(2),ry:+d.ry.toFixed(2)}));persist()};
 (SAVE.deco||[]).forEach(d=>DECO[d.k]&&putDeco(d.k,d.x,d.z,d.ry));
 const placeRing=new T.Mesh(new T.RingGeometry(.9,1.1,32),new T.MeshBasicMaterial({color:0x8fd06a,transparent:true,opacity:.8,side:T.DoubleSide}));placeRing.rotation.x=-Math.PI/2;placeRing.visible=false;scene.add(placeRing);
-function canPlace(k,x,z){if(isF(k))return canPlaceHome(k,x,z);const r=DECO[k][4],I=islandAt(x,z,r+.3);
+function canPlace(k,x,z){if(isF(k))return checkHome(k,x,z,placing?placing.ry:0).ok;const r=DECO[k][4],I=islandAt(x,z,r+.3);
  return !!I&&U(I.lv)&&!inWater(x,z,r)&&!bridgeAt(x,z,r)&&!solid.some(([a,b,rr,l])=>U(l)&&Math.hypot(x-a,z-b)<rr+r)&&!ALL.some(s=>Math.hypot(s.x-x,s.z-z)<2.2+r)&&Math.hypot(SM.x-x,SM.z-z)>1.5+r&&Math.hypot(HOME_DOOR.x-x,HOME_DOOR.z-z)>2.4+r}
 function startPlace(k,isNew,d){placing={k,isNew,d,ry:d?d.ry:hero.rotation.y+Math.PI,ok:false};
- if(d){if(isF(k))furn.splice(furn.indexOf(d),1);else{solid.splice(solid.indexOf(d.sol),1);decos.splice(decos.indexOf(d),1)}placing.g=d.g}else{placing.g=isF(k)?makeFurn(k):makeDeco(k);(isF(k)?homeG:scene).add(placing.g)}
+ if(d){if(isF(k)){furn.splice(furn.indexOf(d),1);resettle()}else{solid.splice(solid.indexOf(d.sol),1);decos.splice(decos.indexOf(d),1)}placing.g=d.g}else{placing.g=isF(k)?makeFurn(k):makeDeco(k);(isF(k)?homeG:scene).add(placing.g)}
  placeRing.visible=true;overview=false;label();document.body.classList.add('placing');$('place').hidden=false;$('pputaway').hidden=isNew;
  const[zh,en,emo]=PIECE(k);$('ptext').textContent=`${emo} ${zh} ${en}:${isWall(k)?'走到牆壁前面':'走到想放的地方'},按「放這裡」`;say(en)}
 function endPlace(){placeRing.visible=false;document.body.classList.remove('placing');$('place').hidden=true;placing=null}
@@ -2057,7 +2085,7 @@ $('pcancel').onclick=()=>{const p=placing;if(!p)return;rmG(p.g);dispose(p.g);
  if(p.isNew){gems+=PIECE(p.k)[3];persist();showScore()}else putAny(p.k,p.d.x,p.d.z,p.d.ry);endPlace()};
 $('pputaway').onclick=()=>{const p=placing;if(!p||p.isNew)return;rmG(p.g);dispose(p.g);gems+=PIECE(p.k)[3];saveAny(p.k);showScore();endPlace();bubble(`收起來了,退回 ${PIECE(p.k)[3]} 💎`)};
 function updatePlace(){const p=placing;if(!p)return;const a=hero.rotation.y,x=hero.position.x+Math.sin(a)*2.2,z=hero.position.z+Math.cos(a)*2.2;
- const wl=isWall(p.k),pz=wl?ROOMZ-RD+.1:z;p.g.position.set(x,wl?FURN[p.k][7]:0,pz);p.g.rotation.y=p.ry;placeRing.position.set(x,.06,pz);p.ok=canPlace(p.k,x,z);placeRing.material.color.setHex(p.ok?0x8fd06a:0xe8775c);$('pput').disabled=!p.ok}
+ const wl=isWall(p.k),pz=wl?ROOMZ-RD+.1:z,cr=isF(p.k)?checkHome(p.k,x,z,p.ry):null;p.g.position.set(x,cr?cr.y:0,pz);p.g.rotation.y=p.ry;placeRing.position.set(x,(cr?cr.y:0)+.06,pz);p.ok=cr?cr.ok:canPlace(p.k,x,z);placeRing.material.color.setHex(p.ok?0x8fd06a:0xe8775c);$('pput').disabled=!p.ok}
 
 /* 商店 */
 function openShop(){picking=true;document.body.classList.add('picking');$('shop').hidden=false;$('smsg').textContent='玩英文任務、做小任務賺 💎,換島上的裝飾!';renderShop();$('sclose').focus()}
@@ -2204,8 +2232,8 @@ $('ddone').onclick=finishDress;
 $('tl').onclick=()=>{spinTo+=Math.PI/2;say('Turn left!')};$('tr').onclick=()=>{spinTo-=Math.PI/2;say('Turn right!')};
 $('swap').onclick=goHome;
 /* 右下角視角按鈕:按住持續轉動 */
-let camHold=null;const camReset=()=>{yaw=hero.rotation.y+Math.PI;pitch=.65;zoom=1};
-function camStep(a,s){if(quest||inHome)return;if(a==='l')yaw+=1.8*s;else if(a==='r')yaw-=1.8*s;else if(a==='u')pitch=Math.min(1.35,pitch+.9*s);else if(a==='d')pitch=Math.max(.2,pitch-.9*s);
+let camHold=null;const camReset=()=>{if(inHome){yaw=0;pitch=.74;zoom=1;return}yaw=hero.rotation.y+Math.PI;pitch=.65;zoom=1};
+function camStep(a,s){if(quest)return;if(a==='l')yaw+=1.8*s;else if(a==='r')yaw-=1.8*s;else if(a==='u')pitch=Math.min(1.35,pitch+.9*s);else if(a==='d')pitch=Math.max(.2,pitch-.9*s);
  else if(a==='i')zoom=Math.max(.75,zoom*(1-1.2*s));else if(a==='o')zoom=Math.min(1.6,zoom*(1+1.2*s))}
 document.querySelectorAll('#cam button').forEach(b=>{const a=b.dataset.a;
  b.addEventListener('pointerdown',e=>{e.preventDefault();if(a==='0'){camReset();if(overview){overview=false;label()}return}camHold=a;b.classList.add('on')});
@@ -2419,7 +2447,6 @@ function frame(now){
  if(here&&here!==curIsland){curIsland=here;const hi=`歡迎來到${here.name}!`;if($('bubble').hidden)bubble(hi);else setTimeout(()=>bubble(hi),2600)}
  const sky=(overview&&!quest?FOREST:curIsland).sky;skyNow[0].lerp(skyTo[0].set(sky[0]),1-Math.exp(-dt*2));skyNow[1].lerp(skyTo[1].set(sky[1]),1-Math.exp(-dt*2));
  envTick(dt,t);const SK=envSky(skyNow[0],skyNow[1]),bg=`linear-gradient(#${SK[0].getHexString()},#${SK[1].getHexString()})`;if(bg!==skyCss){skyCss=bg;document.body.style.background=bg}
-if(inHome){yaw=0;pitch=.74;zoom=1}
  let dist,p=dressing?.18:pitch;
  if(dressing){const H=innerHeight,W=innerWidth,bx=$('dbox'),ft=2*Math.tan(camera.fov*Math.PI/360),side=W>H&&H<=520;
   if(side){const fx=Math.max(.3,(W-bx.offsetWidth-16)/W),fr=(H-60)/H;dist=Math.min(14,Math.max(4.5,2.9/(.8*fr*ft),2.4/(.8*fx*ft*camera.aspect)));
@@ -2428,7 +2455,7 @@ if(inHome){yaw=0;pitch=.74;zoom=1}
    dist=Math.min(20,Math.max(5.5,2.9/(.78*fr*ft),2.6/(.8*ft*camera.aspect)));goal.copy(hero.position).y+=1.3-(.5-c)*ft*dist}}
  else if(quest){goal.copy(quest.cam.target);dist=quest.cam.dist*Math.max(1,.9/camera.aspect)*zoom}
  else if(overview){const o=ovNow();goal.set(o[0],-2,o[1]);dist=o[2]*Math.max(1,.95/camera.aspect)*zoom}
- else if(inHome){goal.set(ROOMX+(hero.position.x-ROOMX)*.5,1.1,ROOMZ+.3+(hero.position.z-ROOMZ-.3)*.5);dist=Math.min(17,Math.max(10.5,13.3/camera.aspect))}
+ else if(inHome){goal.set(ROOMX+(hero.position.x-ROOMX)*.5,1.1,ROOMZ+.3+(hero.position.z-ROOMZ-.3)*.5);dist=Math.min(17,Math.max(10.5,13.3/camera.aspect))*zoom}
  else{goal.copy(hero.position).y+=1.5;dist=13*zoom}
  const k=first?1:1-Math.exp(-dt*6);
  look.lerp(goal,k);
