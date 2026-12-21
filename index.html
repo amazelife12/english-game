@@ -1281,6 +1281,11 @@ function instSnd(k,strong,hold){try{ac??=new AudioContext();if(ac.state==='suspe
  else if(k==='clarinet')osc('square',strong?392:330,.03,len,.12,v*.6,5,2);
  else if(k==='sax')osc('sawtooth',strong?311:262,.03,len,.12,v*.6,7,4);
  else{const f={trumpet:[466,392],trombone:[233,196],tuba:[117,98],horn:[349,294]}[k]||[440,392];osc('sawtooth',strong?f[0]:f[1],.04,len,.14,v*(k==='tuba'?.9:.55),k==='horn'?3:6,k==='horn'?1:2)}}catch(e){}}
+/* 開門、關門的音效:敲兩下門、門嘎吱一聲打開;進去後門在背後輕輕關上 */
+function doorSfx(kind){try{ac??=new AudioContext();const T0=ac.currentTime;
+ const thump=(at,f=150,v=.35)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(f,T0+at);o.frequency.exponentialRampToValueAtTime(f*.5,T0+at+.12);g.gain.setValueAtTime(v,T0+at);g.gain.exponentialRampToValueAtTime(.001,T0+at+.16);o.connect(g).connect(ac.destination);o.start(T0+at);o.stop(T0+at+.2)};
+ const creak=(at,dur,f0,f1,v=.05)=>{const o=ac.createOscillator(),g=ac.createGain(),lp=ac.createBiquadFilter();o.type='sawtooth';lp.type='lowpass';lp.frequency.value=900;lp.Q.value=6;o.frequency.setValueAtTime(f0,T0+at);o.frequency.linearRampToValueAtTime(f1,T0+at+dur);g.gain.setValueAtTime(0,T0+at);g.gain.linearRampToValueAtTime(v,T0+at+.05);g.gain.linearRampToValueAtTime(0,T0+at+dur);o.connect(lp).connect(g).connect(ac.destination);o.start(T0+at);o.stop(T0+at+dur+.05)};
+ if(kind==='open'){thump(0);thump(.2,170);creak(.5,.55,160,260)}else if(kind==='out'){creak(0,.45,260,170)}else if(kind==='close'){thump(0,130,.3)}}catch(e){}}
 const beep=good=>(good?[523,659,784]:[220,180]).forEach((f,i)=>tone(f,.2,.12,i*.1));
 const note=i=>tone(523*2**([0,2,4,5,7,9,11,12][i%8]/12),.5,.14);
 function bubble(text,sec=3){$('bubble').textContent=text;$('bubble').hidden=false;clearTimeout(bubbleTimer);bubbleTimer=setTimeout(()=>$('bubble').hidden=true,sec*1000)}
@@ -2022,10 +2027,10 @@ const saveFurn=()=>{SAVE.home=furn.map(d=>({k:d.k,x:+(d.x-ROOMX).toFixed(2),z:+(
 (SAVE.home||[]).forEach(d=>FURN[d.k]&&putFurn(d.k,ROOMX+d.x,ROOMZ+d.z,d.ry));
 const homeWalk=(x,z)=>Math.abs(x-ROOMX)<RW-.5&&z>ROOMZ-RD+.6&&z<ROOMZ+RD-.1&&!furn.some(f=>{const r=FURN[f.k][4];return r>0&&Math.hypot(x-f.x,z-f.z)<r*.85+.3});
 function setHome(on){inHome=on;homeG.visible=on;document.body.classList.toggle('inhome',on);if(on){yaw=0;pitch=.74;zoom=1}}
-function enterHome(){if(inHome||quest||auto||placing||act||picking||riding)return;
- trans('🏠','進到我的家','Welcome home! 歡迎回家',()=>{setHome(true);hero.position.set(ROOMX,0,ROOMZ-1.7);hero.rotation.y=0;overview=false;label();$('hint').hidden=true;$('bubble').hidden=true;near=null;$('go').hidden=true;first=true;say('Welcome home!',heroKey);bubble('🏠 歡迎回家!買家具把房間佈置成你喜歡的樣子 🛍️',5)},900)}
-function leaveHome(){if(!inHome||placing||picking||act)return;
- trans('🌳','走出我的家','See you later! 等等見',()=>{setHome(false);const ry=-.3;hero.position.set(HOME_DOOR.x,0,HOME_DOOR.z);hero.rotation.y=ry;yaw=ry+Math.PI;pitch=.65;zoom=1;near=null;$('go').hidden=true;first=true},700)}
+function enterHome(){if(inHome||quest||auto||placing||act||picking||riding||fxBusy)return;doorSfx('open');
+ trans('🏠','進到我的家','Welcome home! 歡迎回家',()=>{setHome(true);doorSfx('close');hero.position.set(ROOMX,0,ROOMZ-1.7);hero.rotation.y=0;overview=false;label();$('hint').hidden=true;$('bubble').hidden=true;near=null;$('go').hidden=true;first=true;say('Welcome home!',heroKey);bubble('🏠 歡迎回家!買家具把房間佈置成你喜歡的樣子 🛍️',5)},900)}
+function leaveHome(){if(!inHome||placing||picking||act||fxBusy)return;doorSfx('out');
+ trans('🌳','走出我的家','See you later! 等等見',()=>{setHome(false);doorSfx('close');const ry=-.3;hero.position.set(HOME_DOOR.x,0,HOME_DOOR.z);hero.rotation.y=ry;yaw=ry+Math.PI;pitch=.65;zoom=1;near=null;$('go').hidden=true;first=true},700)}
 let selFurn=null;
 function tapFurn(f){if(placing||picking||act||auto)return;if(Math.hypot(f.x-hero.position.x,f.z-hero.position.z)>9)return;
  selFurn=f;$('dmove').hidden=false;const[zh,en,emo]=FURN[f.k];bubble(`${emo} ${zh} ${en}`,3);say(en);setTimeout(()=>{if(selFurn===f){selFurn=null;if(!act)$('dmove').hidden=true}},5000)}
@@ -2340,7 +2345,7 @@ function animate(t,dt){
  a.position.z=lift*.12;a.scale.y=1+lift*.15}
 /* 背景音樂:每座島各一首校歌改編;講英文時自動變小聲,玩遊戲時更小聲
    市集島、珊瑚礁島的曲子放到 music/bgm_market.mp3、music/bgm_coral.mp3 就會自動使用;還沒放之前先借用 BGM_ALT 的曲子 */
-const BGM={forest:'music/bgm_forest.mp3',beach:'music/bgm_beach.mp3',peak:'music/bgm_snow.mp3',market:'music/bgm_market.mp3',coral:'music/bgm_coral.mp3',music:'music/bgm_music.mp3'},BGM_ALT={market:'forest',coral:'beach',music:'forest'},bg={};
+const BGM={forest:'music/bgm_forest.mp3',beach:'music/bgm_beach.mp3',peak:'music/bgm_snow.mp3',market:'music/bgm_market.mp3',coral:'music/bgm_coral.mp3',music:'music/bgm_music.mp3',home:'music/bgm_home.mp3'},BGM_ALT={market:'forest',coral:'beach',music:'forest',home:'forest'},bg={};
 EXTRA.forEach(d=>{if(d.music)BGM[d.key]=d.music;BGM_ALT[d.key]=d.musicLike||'forest'});
 let musicOn=true;try{musicOn=localStorage.getItem('bgm-off')!=='1'}catch(e){}
 let actx=null,bgmOn=false,bgmCur='forest',duckUntil=0,winEl=null;
@@ -2350,7 +2355,7 @@ function bgmStart(){if(actx&&actx.state==='suspended')actx.resume().catch(()=>{}
   if(actx){try{const src=actx.createMediaElementSource(a);o.g=actx.createGain();o.g.gain.value=0;src.connect(o.g).connect(actx.destination)}catch(e){o.g=null}}
   if(!o.g)a.volume=0;bg[k]=o}
  winEl=new Audio('music/win.mp3');if(actx){try{const s=actx.createMediaElementSource(winEl),g=actx.createGain();g.gain.value=.6;s.connect(g).connect(actx.destination)}catch(e){}}else winEl.volume=.6}
-function bgmTick(dt){if(!bgmOn)return;const I=islandAt(hero.position.x,hero.position.z);if(I)bgmCur=I.key;
+function bgmTick(dt){if(!bgmOn)return;const I=islandAt(hero.position.x,hero.position.z);if(inHome)bgmCur='home';else if(I)bgmCur=I.key;else if(bgmCur==='home')bgmCur='forest';
  const play=bg[bgmCur]&&!bg[bgmCur].bad?bgmCur:BGM_ALT[bgmCur]||'forest';
  const now=performance.now()/1000,talk=now<duckUntil||(voiceEl&&!voiceEl.paused&&!voiceEl.ended)||(window.speechSynthesis&&speechSynthesis.speaking),base=!musicOn||(quest&&quest.s.game==='beat')?0:quest?.07:.3,duck=talk?.15:1;
  for(const k in bg){const o=bg[k],goal=k===play&&!o.bad?base*duck:0;o.v+=(goal-o.v)*Math.min(1,dt*(goal<o.v?5:1.2));if(Math.abs(o.v-goal)<.002)o.v=goal;
