@@ -1963,6 +1963,17 @@ function makeDeco(k){const g=new T.Group(),P=(geo,c,x,y,z)=>{const m=new T.Mesh(
   const sp=new T.Mesh(cone(.25,.7,8),new T.MeshLambertMaterial({color:0xe8f8ff,transparent:true,opacity:.7}));sp.position.y=1.7;g.add(sp);g.userData.anim=t=>sp.scale.set(1,1+Math.sin(t*6)*.15,1)}
  hit(g,DECO[k][4]+.2,.6);return g}
 
+/* 看群島時,每座已解鎖的島上方顯示島名(中文+英文),用島的邊緣色當底線,方便分辨;大小隨鏡頭遠近調整,螢幕上看起來一樣大 */
+const ISLE_EN={forest:'Forest Island',beach:'Sunny Beach',peak:'Snowy Peak',market:'Orchard Market',coral:'Coral Reef',music:'Music Island'};
+const isleLabels=ISL.map(I=>{const c=document.createElement('canvas');c.width=512;c.height=160;const g=c.getContext('2d'),t=new T.CanvasTexture(c),
+  sp=new T.Sprite(new T.SpriteMaterial({map:t,depthTest:false,transparent:true}));sp.renderOrder=999;sp.visible=false;
+ const rr=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()};
+ rr(6,6,500,148,34);g.fillStyle='rgba(255,248,228,.96)';g.fill();g.lineWidth=10;g.strokeStyle='#'+(I.lip||0x9a6436).toString(16).padStart(6,'0');g.stroke();
+ g.fillStyle='#33261a';g.textAlign='center';g.textBaseline='middle';g.font='800 70px sans-serif';g.fillText(I.name,256,64);
+ g.fillStyle='#7a5a3a';g.font='700 38px sans-serif';g.fillText(ISLE_EN[I.key]||'',256,124);t.needsUpdate=true;sp.position.set(I.x,3+I.R*.35,I.z-I.R*.15);scene.add(sp);return{I,sp}});
+function updateIsleLabels(){const on=overview&&!quest&&!inHome&&!dressing;
+ isleLabels.forEach(({I,sp})=>{const v=on&&owned(I.key);sp.visible=v;if(!v)return;
+  const w=Math.min(innerWidth*.2,230),d=camera.position.distanceTo(look),k=2*d*Math.tan(camera.fov*Math.PI/360)/innerHeight;sp.scale.set(w*k,w*k*160/512,1)})}
 /* 我的家門口的樹移開,圓圈才走得到 */
 for(let q=TREES.length-1;q>=0;q--){const tr=TREES[q];if(Math.hypot(tr[0]-HOME_DOOR.x,tr[1]-HOME_DOOR.z)<tr[2]+2.2){if(tr[4])scene.remove(tr[4]);TREES.splice(q,1)}}
 /* ========== 我的家:室內房間、家具、擺放 ========== */
@@ -2431,7 +2442,7 @@ function frame(now){
   s.gems.forEach((g,j)=>{g.rotation.y=t*2;g.position.y=1.4+Math.sin(t*2+i+j)*.18});
   if(free&&!overview&&!placing&&markOk(s)&&Math.hypot(s.x-hero.position.x,s.z-hero.position.z)<2)found=s});
  if(!found&&free&&!overview&&!placing&&(inHome||U(3))){const D=inHome?HOME_EXIT:HOME_DOOR;if(Math.hypot(D.x-hero.position.x,D.z-hero.position.z)<(inHome?1.15:1.9))found=D}
- if(!inHome&&HOME_DOOR.ring)HOME_DOOR.ring.scale.setScalar(1+Math.sin(t*3)*.07);updateHome(t);
+ if(!inHome&&HOME_DOOR.ring)HOME_DOOR.ring.scale.setScalar(1+Math.sin(t*3)*.07);updateHome(t);updateIsleLabels();
  if(found!==near){near=found;$('go').hidden=!near;if(near)$('hint').hidden=true}
  if(near){const c=near.chore&&coolLeft(near),txt=near.home?(near.home==='in'?'🏠 進去我的家 Go in':'🚪 走出去 Go out'):near.ride?`🎈 坐熱氣球去${near.ride.st.find(s=>s!==near.st).isle.name}`:near.bridge?`${near.name} (${BRIDGE_PRICE} 💎)`:c?`${near.name}:明天再來`:(near.done?'再玩一次:':'開始:')+near.name+(near.chore?` (+2 💎 · 今天剩 ${choreLeft(near)} 次)`:'');if($('go').textContent!==txt)$('go').textContent=txt}
  for(let i=sparks.length-1;i>=0;i--){const p=sparks[i];p.life-=dt;p.vy-=4*dt;p.m.position.x+=p.vx*dt;p.m.position.y+=p.vy*dt;p.m.position.z+=p.vz*dt;p.m.scale.setScalar(Math.max(.01,p.life));
