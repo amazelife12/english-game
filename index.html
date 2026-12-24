@@ -399,10 +399,10 @@ const sandTex=tex(g=>{speck(g,6000,2,2,['#a0784022','#ffffff55','#c8a06030']);g.
  for(let i=0;i<30;i++){const y=rnd()*256;g.beginPath();g.moveTo(0,y);g.bezierCurveTo(80,y-10,170,y+10,256,y);g.stroke()}});
 const ISL=[
  {key:'forest',name:'森林主島',x:0,z:0,R:15,ph:0,top:0x8cc04e,lip:0x4f7f2f,rock:0x6a727b,dark:0x4f5662,tex:grassTex,vine:[0x4f7f2f,0x5f9a35,0x3f6b2a],sky:['#4f8590','#b9d8d2']},
- {key:'beach',name:'陽光沙灘島',x:31,z:6,R:10,ph:1.3,top:0xf0d79a,lip:0xd8b56f,rock:0xb08a5a,dark:0x8a6a48,tex:sandTex,vine:[0xc9a66b,0xb8925a,0x5f9a35],sky:['#2f8fc4','#ffe6b0']},
+ {key:'beach',name:'陽光沙灘島',x:31,z:6,R:10,ph:1.3,top:0xf2c96a,lip:0xd9a441,rock:0xb08a5a,dark:0x8a6a48,tex:sandTex,vine:[0xc9a66b,0xb8925a,0x5f9a35],sky:['#2f8fc4','#ffe6b0']},
  {key:'peak',name:'雪頂山島',x:-4,z:-33,R:12,ph:2.4,top:0xa8c98f,lip:0x5f7f52,rock:0x7a8290,dark:0x5a6170,tex:grassTex,vine:[0xe8f6ff,0xcfe8f5,0x5f7f52],sky:['#56789f','#e4edf6']},
  {key:'market',name:'果園市集島',x:-31,z:9,R:10,ph:3.1,top:0x9cc85a,lip:0x5f8f35,rock:0x8a7a68,dark:0x665a4c,tex:grassTex,vine:[0x5f8f35,0x6faa3a,0xe8a03a],sky:['#4f9a86','#ffe6bf']},
- {key:'coral',name:'珊瑚礁島',x:26,z:-22,R:10,ph:.6,top:0xf3dfa6,lip:0xe8a08e,rock:0xa08a78,dark:0x7a6a5c,tex:sandTex,vine:[0xff8fa0,0xffb070,0x5f9a35],sky:['#2a8fb8','#c6f2ea']}];
+ {key:'coral',name:'珊瑚礁島',x:26,z:-22,R:10,ph:.6,top:0xf4bfb4,lip:0xe0707f,rock:0xa08a78,dark:0x7a6a5c,tex:sandTex,vine:[0xff8fa0,0xffb070,0x5f9a35],sky:['#2a8fb8','#c6f2ea']}];
 const[FOREST,BEACH,PEAK,MARKET,CORAL]=ISL;FOREST.lv=1;BEACH.lv=2;PEAK.lv=4;MARKET.lv=5;CORAL.lv=6;
 /* 音樂島(第 5 座可選的島):地形最後才另外蓋,不影響其他島的樹和石頭位置 */
 const MUSIC={key:'music',name:'音樂島',x:-34,z:-25,R:14,ph:4.4,top:0x9fcf6a,lip:0x6f9a45,rock:0x8a7f94,dark:0x655c70,tex:grassTex,vine:[0xb48ae0,0xff9fc8,0x5f9a35],sky:['#6a5fa8','#f1dcff'],lv:7};
