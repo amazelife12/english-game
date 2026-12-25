@@ -2280,7 +2280,7 @@ $('ddone').onclick=finishDress;
 $('tl').onclick=()=>{spinTo+=Math.PI/2;say('Turn left!')};$('tr').onclick=()=>{spinTo-=Math.PI/2;say('Turn right!')};
 $('swap').onclick=goHome;
 /* 右下角視角按鈕:按住持續轉動 */
-let heroIdle=0,camHold=null;const camReset=()=>{if(inHome){yaw=0;pitch=.74;zoom=1;return}yaw=hero.rotation.y+Math.PI;pitch=.65;zoom=1};
+let heroIdle=0,camOcc=0,camHold=null;const camReset=()=>{if(inHome){yaw=0;pitch=.74;zoom=1;return}yaw=hero.rotation.y+Math.PI;pitch=.65;zoom=1};
 function camStep(a,s){if(quest)return;if(a==='l')yaw+=1.8*s;else if(a==='r')yaw-=1.8*s;else if(a==='u')pitch=Math.min(1.35,pitch+.9*s);else if(a==='d')pitch=Math.max(.2,pitch-.9*s);
  else if(a==='i')zoom=Math.max(.75,zoom*(1-1.2*s));else if(a==='o')zoom=Math.min(1.6,zoom*(1+1.2*s))}
 document.querySelectorAll('#cam button').forEach(b=>{const a=b.dataset.a;
@@ -2445,6 +2445,12 @@ function musicUI(){const b=$('music');b.textContent=musicOn?'🔊 音樂':'🔇 
 $('music').onclick=()=>{musicOn=!musicOn;try{localStorage.setItem('bgm-off',musicOn?'0':'1')}catch(e){}musicUI();bgmStart()};
 /* 一打開就試著播;瀏覽器擋住的話,第一次碰畫面(任何地方)就開始 */
 ['pointerdown','pointerup','touchend','click','keydown'].forEach(e=>addEventListener(e,bgmStart,true));bgmStart();
+/* 把會擋住路和遊戲圈圈的樹拿掉:樹的正北邊(鏡頭看過去會被擋住的位置)如果是路或遊戲圈,這棵樹就不種 */
+const HERO0=[2,11];let treesCulled=false;
+function cullTrees(){const bad=(x,z)=>onPath.some(([a,b])=>Math.hypot(x-a,z-b)<1.3)||stations.some(st=>Math.hypot(x-st.x,z-st.z)<1.9)||Math.hypot(x-HERO0[0],z-HERO0[1])<1.8;
+ for(let i=TREES.length-1;i>=0;i--){const tr=TREES[i];if(tr[2]<.8)continue;const w=tr[2]*.8+.4;let hit=false;
+  for(let dx=-w;dx<=w&&!hit;dx+=.6)for(let dz=.4;dz<=3.8;dz+=.6)if(bad(tr[0]+dx,tr[1]-dz)){hit=true;break}
+  if(hit){if(tr[4])scene.remove(tr[4]);TREES.splice(i,1)}}}
 function frame(now){
  const dt=Math.min((now-last)/1000,.05),t=now/1000;last=now;
  steer();if(camHold)camStep(camHold,dt);if(keys.KeyQ)yaw+=1.6*dt;if(keys.KeyE)yaw-=1.6*dt;
@@ -2512,6 +2518,13 @@ function frame(now){
  else if(overview){const o=ovNow();goal.set(o[0],-2,o[1]);dist=o[2]*Math.max(1,.95/camera.aspect)*zoom}
  else if(inHome){goal.set(ROOMX+(hero.position.x-ROOMX)*.5,1.1,ROOMZ+.3+(hero.position.z-ROOMZ-.3)*.5);dist=Math.min(17,Math.max(10.5,13.3/camera.aspect))*zoom}
  else{goal.copy(hero.position).y+=1.0;dist=11*zoom}
+ if(!treesCulled){treesCulled=true;cullTrees()}
+ /* 樹或房子擋在鏡頭和主角之間:鏡頭平順地抬高,從上方看過去,主角永遠看得到 */
+ {let occ=0;if(!inHome&&!quest&&!dressing&&!overview){const ax=Math.sin(yaw),az=Math.cos(yaw),hx=hero.position.x,hz=hero.position.z,len=dist*Math.cos(pitch);
+  const test=(x,z,R)=>{const vx=x-hx,vz=z-hz,t=vx*ax+vz*az;if(t<.3||t>len+R)return;if(Math.abs(vx*az-vz*ax)<R)occ=1};
+  for(const tr of TREES){if(tr[4]&&tr[4].visible)test(tr[0],tr[1],tr[2]*.9+.7)}
+  for(const so of solid){if(so[2]>=1.5&&U(so[3]))test(so[0],so[1],so[2]+.5)}}
+  camOcc+=(occ-camOcc)*(1-Math.exp(-dt*(occ>camOcc?5:2.5)));p+=camOcc*(.95-pitch)}
  const k=first?1:1-Math.exp(-dt*6);
  look.lerp(goal,k);
  want.set(Math.sin(yaw)*Math.cos(p),Math.sin(p),Math.cos(yaw)*Math.cos(p)).multiplyScalar(dist).add(look);
