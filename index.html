@@ -841,7 +841,7 @@ for(let i=0;i<14;i++){const g=new T.Group(),a=i/14*6.283+rnd()*.3,r=100+rnd()*30
 
 /* 任務點:每關 2 顆水晶 */
 function sign(text){const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');
- const t=new T.CanvasTexture(c),sp=new T.Sprite(new T.SpriteMaterial({map:t,depthTest:false,transparent:true}));sp.scale.set(3.1,.78,1);SIGNS.push(sp);
+ const t=new T.CanvasTexture(c),sp=new T.Sprite(new T.SpriteMaterial({map:t,depthTest:false,transparent:true}));sp.scale.set(3.1,.78,1);sp.material.visible=false;SIGNS.push(sp);
  sp.draw=s=>{g.clearRect(0,0,512,128);g.fillStyle='#fff8e4';g.fillRect(8,8,496,112);g.strokeStyle='#9a6436';g.lineWidth=12;g.strokeRect(8,8,496,112);
   g.fillStyle='#33261a';g.font='700 52px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(s,256,68);t.needsUpdate=true};
  sp.draw(text);scene.add(sp);return sp}
@@ -2508,8 +2508,6 @@ function frame(now){
  envTick(dt,t);const SK=envSky(skyNow[0],skyNow[1]),bg=`linear-gradient(#${SK[0].getHexString()},#${SK[1].getHexString()})`;if(bg!==skyCss){skyCss=bg;document.body.style.background=bg}
  /* 島外固定視角:從高處斜斜往下看,樹和房子比較不會擋住主角 */
  if(!inHome&&!quest&&!dressing){yaw=0;zoom=1;pitch=overview?.65:.22}
- /* 告示牌只在走到圈圈附近才出現,畫面比較乾淨 */
- for(const sp of SIGNS){const q=sp.position,d=Math.hypot(hero.position.x-q.x,hero.position.z-q.z),o=overview||inHome?0:d<5?1:d<6.5?(6.5-d)/1.5:0;sp.material.opacity+=(o-sp.material.opacity)*.25}
  let dist,p=dressing?.18:pitch;
  if(dressing){const H=innerHeight,W=innerWidth,bx=$('dbox'),ft=2*Math.tan(camera.fov*Math.PI/360),side=W>H&&H<=520;
   if(side){const fx=Math.max(.3,(W-bx.offsetWidth-16)/W),fr=(H-60)/H;dist=Math.min(14,Math.max(4.5,2.9/(.8*fr*ft),2.4/(.8*fx*ft*camera.aspect)));
