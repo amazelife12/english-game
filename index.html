@@ -2502,14 +2502,6 @@ function frame(now){
  if(!inHome&&!quest&&!dressing){yaw=0;zoom=1;pitch=overview?.65:.42}
  /* 告示牌只在附近才出現(站在上面或離太遠都收起來),畫面比較乾淨 */
  for(const sp of SIGNS){const q=sp.position,d=Math.hypot(hero.position.x-q.x,hero.position.z-q.z),o=overview||inHome?0:d<3.2?0:d<4.4?(d-3.2)/1.2:d<9?1:d<11.5?(11.5-d)/2.5:0;sp.material.opacity+=(o-sp.material.opacity)*.25}
- /* 告示牌只在附近才出現(站在上面或離太遠都收起來),畫面比較乾淨 */
- for(const sp of SIGNS){const q=sp.position,d=Math.hypot(hero.position.x-q.x,hero.position.z-q.z),o=d<3.4?.22:1;sp.material.opacity+=(o-sp.material.opacity)*.25}
- /* 樹木擋在鏡頭和主角之間時,那棵樹變半透明(像森友會),主角永遠看得到 */
- if(!inHome&&!quest&&!overview&&!dressing)for(const tr of TREES){const g=tr[4];if(!g)continue;const hx=hero.position.x,hz=hero.position.z,dz=tr[1]-hz,
-  occ=g.visible&&dz>-.3&&dz<10&&Math.abs(tr[0]-hx)<tr[2]*.75+.7,cur=g.userData.fo??1;
-  if(!occ&&cur>=1)continue;
-  if(!g.userData.fm){g.userData.fm=1;g.traverse(m=>{if(m.isMesh){m.material=m.material.clone();m.material.transparent=true}})}
-  const nv=cur+((occ?.28:1)-cur)*.2,v=nv>.99?1:nv;g.userData.fo=v;g.traverse(m=>{if(m.isMesh)m.material.opacity=v})}
  let dist,p=dressing?.18:pitch;
  if(dressing){const H=innerHeight,W=innerWidth,bx=$('dbox'),ft=2*Math.tan(camera.fov*Math.PI/360),side=W>H&&H<=520;
   if(side){const fx=Math.max(.3,(W-bx.offsetWidth-16)/W),fr=(H-60)/H;dist=Math.min(14,Math.max(4.5,2.9/(.8*fr*ft),2.4/(.8*fx*ft*camera.aspect)));
