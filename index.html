@@ -2280,7 +2280,7 @@ $('ddone').onclick=finishDress;
 $('tl').onclick=()=>{spinTo+=Math.PI/2;say('Turn left!')};$('tr').onclick=()=>{spinTo-=Math.PI/2;say('Turn right!')};
 $('swap').onclick=goHome;
 /* 右下角視角按鈕:按住持續轉動 */
-let camHold=null;const camReset=()=>{if(inHome){yaw=0;pitch=.74;zoom=1;return}yaw=hero.rotation.y+Math.PI;pitch=.65;zoom=1};
+let heroIdle=0,camHold=null;const camReset=()=>{if(inHome){yaw=0;pitch=.74;zoom=1;return}yaw=hero.rotation.y+Math.PI;pitch=.65;zoom=1};
 function camStep(a,s){if(quest)return;if(a==='l')yaw+=1.8*s;else if(a==='r')yaw-=1.8*s;else if(a==='u')pitch=Math.min(1.35,pitch+.9*s);else if(a==='d')pitch=Math.max(.2,pitch-.9*s);
  else if(a==='i')zoom=Math.max(.75,zoom*(1-1.2*s));else if(a==='o')zoom=Math.min(1.6,zoom*(1+1.2*s))}
 document.querySelectorAll('#cam button').forEach(b=>{const a=b.dataset.a;
@@ -2461,6 +2461,8 @@ function frame(now){
   const nx=p.x+dx*7*dt,nz=p.z+dz*7*dt;
   for(const[cx,cz]of[[nx,nz],[nx,p.z],[p.x,nz]]){const[qx,qz]=heroPush(p.x,p.z,cx,cz);if(walkable(qx,qz)){p.x=qx;p.z=qz;break}}
   hero.rotation.y=Math.atan2(dx,dz);walk+=dt*11}else walk=0;
+ /* 停下來不動,就轉過身面對玩家(像森友會) */
+ if(free&&l<=.1&&!auto){heroIdle=(heroIdle||0)+dt;if(heroIdle>.3){const df=Math.atan2(Math.sin(yaw-hero.rotation.y),Math.cos(yaw-hero.rotation.y));hero.rotation.y+=df*(1-Math.exp(-dt*6))}}else heroIdle=0;
  {const p=hero.position,B=bridgeAt(p.x,p.z);let y=B?.23:0;
   if(B&&B.hops){const s=(p.x-B.A.x)*B.d.x+(p.z-B.A.z)*B.d.z,H=B.hops,N=H.length-1;y=0;
    if(s>H[0]&&s<H[N]){let i=0;while(i<N-1&&s>H[i+1])i++;const f=(s-H[i])/(H[i+1]-H[i]),ya=i?.45:0,yb=i+1<N?.45:0;y=ya+(yb-ya)*f+.85*Math.sin(Math.PI*f);
@@ -2497,7 +2499,7 @@ function frame(now){
  const sky=(overview&&!quest?FOREST:curIsland).sky;skyNow[0].lerp(skyTo[0].set(sky[0]),1-Math.exp(-dt*2));skyNow[1].lerp(skyTo[1].set(sky[1]),1-Math.exp(-dt*2));
  envTick(dt,t);const SK=envSky(skyNow[0],skyNow[1]),bg=`linear-gradient(#${SK[0].getHexString()},#${SK[1].getHexString()})`;if(bg!==skyCss){skyCss=bg;document.body.style.background=bg}
  /* 島外固定視角:從高處斜斜往下看,樹和房子比較不會擋住主角 */
- if(!inHome&&!quest&&!dressing){yaw=0;zoom=1;pitch=overview?.65:.54}
+ if(!inHome&&!quest&&!dressing){yaw=0;zoom=1;pitch=overview?.65:.42}
  /* 主角走到告示牌下面時,牌子變半透明,不會把主角蓋住 */
  for(const sp of SIGNS){const q=sp.position,d=Math.hypot(hero.position.x-q.x,hero.position.z-q.z),o=d<3.4?.22:1;sp.material.opacity+=(o-sp.material.opacity)*.25}
  /* 樹木擋在鏡頭和主角之間時,那棵樹變半透明(像森友會),主角永遠看得到 */
@@ -2515,7 +2517,7 @@ function frame(now){
  else if(quest){goal.copy(quest.cam.target);dist=quest.cam.dist*Math.max(1,.9/camera.aspect)*zoom}
  else if(overview){const o=ovNow();goal.set(o[0],-2,o[1]);dist=o[2]*Math.max(1,.95/camera.aspect)*zoom}
  else if(inHome){goal.set(ROOMX+(hero.position.x-ROOMX)*.5,1.1,ROOMZ+.3+(hero.position.z-ROOMZ-.3)*.5);dist=Math.min(17,Math.max(10.5,13.3/camera.aspect))*zoom}
- else{goal.copy(hero.position).y+=1.2;dist=12.5*zoom}
+ else{goal.copy(hero.position).y+=1.0;dist=11*zoom}
  const k=first?1:1-Math.exp(-dt*6);
  look.lerp(goal,k);
  want.set(Math.sin(yaw)*Math.cos(p),Math.sin(p),Math.cos(yaw)*Math.cos(p)).multiplyScalar(dist).add(look);
