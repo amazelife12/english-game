@@ -2497,9 +2497,15 @@ function frame(now){
  const sky=(overview&&!quest?FOREST:curIsland).sky;skyNow[0].lerp(skyTo[0].set(sky[0]),1-Math.exp(-dt*2));skyNow[1].lerp(skyTo[1].set(sky[1]),1-Math.exp(-dt*2));
  envTick(dt,t);const SK=envSky(skyNow[0],skyNow[1]),bg=`linear-gradient(#${SK[0].getHexString()},#${SK[1].getHexString()})`;if(bg!==skyCss){skyCss=bg;document.body.style.background=bg}
  /* 島外固定視角:從高處斜斜往下看,樹和房子比較不會擋住主角 */
- if(!inHome&&!quest&&!dressing){yaw=0;zoom=1;pitch=overview?.65:.86}
+ if(!inHome&&!quest&&!dressing){yaw=0;zoom=1;pitch=overview?.65:.54}
  /* 主角走到告示牌下面時,牌子變半透明,不會把主角蓋住 */
  for(const sp of SIGNS){const q=sp.position,d=Math.hypot(hero.position.x-q.x,hero.position.z-q.z),o=d<3.4?.22:1;sp.material.opacity+=(o-sp.material.opacity)*.25}
+ /* 樹木擋在鏡頭和主角之間時,那棵樹變半透明(像森友會),主角永遠看得到 */
+ if(!inHome&&!quest&&!overview&&!dressing)for(const tr of TREES){const g=tr[4];if(!g)continue;const hx=hero.position.x,hz=hero.position.z,dz=tr[1]-hz,
+  occ=g.visible&&dz>-.3&&dz<10&&Math.abs(tr[0]-hx)<tr[2]*.75+.7,cur=g.userData.fo??1;
+  if(!occ&&cur>=1)continue;
+  if(!g.userData.fm){g.userData.fm=1;g.traverse(m=>{if(m.isMesh){m.material=m.material.clone();m.material.transparent=true}})}
+  const nv=cur+((occ?.28:1)-cur)*.2,v=nv>.99?1:nv;g.userData.fo=v;g.traverse(m=>{if(m.isMesh)m.material.opacity=v})}
  let dist,p=dressing?.18:pitch;
  if(dressing){const H=innerHeight,W=innerWidth,bx=$('dbox'),ft=2*Math.tan(camera.fov*Math.PI/360),side=W>H&&H<=520;
   if(side){const fx=Math.max(.3,(W-bx.offsetWidth-16)/W),fr=(H-60)/H;dist=Math.min(14,Math.max(4.5,2.9/(.8*fr*ft),2.4/(.8*fx*ft*camera.aspect)));
@@ -2509,7 +2515,7 @@ function frame(now){
  else if(quest){goal.copy(quest.cam.target);dist=quest.cam.dist*Math.max(1,.9/camera.aspect)*zoom}
  else if(overview){const o=ovNow();goal.set(o[0],-2,o[1]);dist=o[2]*Math.max(1,.95/camera.aspect)*zoom}
  else if(inHome){goal.set(ROOMX+(hero.position.x-ROOMX)*.5,1.1,ROOMZ+.3+(hero.position.z-ROOMZ-.3)*.5);dist=Math.min(17,Math.max(10.5,13.3/camera.aspect))*zoom}
- else{goal.copy(hero.position).y+=1.2;dist=16.5*zoom}
+ else{goal.copy(hero.position).y+=1.2;dist=12.5*zoom}
  const k=first?1:1-Math.exp(-dt*6);
  look.lerp(goal,k);
  want.set(Math.sin(yaw)*Math.cos(p),Math.sin(p),Math.cos(yaw)*Math.cos(p)).multiplyScalar(dist).add(look);
