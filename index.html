@@ -414,7 +414,7 @@ const islandAt=(x,z,m=0)=>ISL.find(I=>Math.hypot(x-I.x,z-I.z)<I.edge(Math.atan2(
 const rimPt=(I,a,f=1)=>[I.x+Math.cos(a)*I.edge(a)*f,I.z+Math.sin(a)*I.edge(a)*f];
 /* 綠島島面:中間亮、邊緣深,邊緣再依方向在藍綠與黃綠之間漸變 */
 function gradOf(I){if(I.tex!==grassTex||I.key==='peak'||I.top==null)return null;const c=new T.Color(I.top),
- P={forest:[0xb4de6a,0x5a9a3c,0xa6b84a],market:[0xbcde68,0x78b64a,0xdcc858],music:[0xb6e68c,0x6acd9a,0xcbe87a]}[I.key],
+ P={forest:[0x7cc459,0x2f8a3e,0x5f9a35],market:[0xcbe45e,0xa4c83c,0xe6d054],music:[0xa6f0c4,0x3fbf9c,0x86e0a0]}[I.key],
  cc=P?P.map(x=>new T.Color(x)):[c.clone().offsetHSL(0,.02,.1),c.clone().offsetHSL(-.02,0,-.1),c.clone().offsetHSL(.05,0,0)];
  return{o:cc[0],a:cc[1],b:cc[2],ph:I.ph||0}}
 function mesh(tris,color,map,flatUV,I){const g=new T.BufferGeometry().setFromPoints(tris);g.computeVertexNormals();const gd=I&&gradOf(I);
@@ -726,7 +726,7 @@ function wildflowers(I,pal,lv,n=46){pal=pal||FLOWER_PAL[I.key];if(!pal||!pal.len
    dummy.rotation.set(0,0,0);dummy.scale.set(1,1,1);dummy.position.set(x,.15,z);dummy.updateMatrix();stems.setMatrixAt(u,dummy.matrix);
    dummy.position.set(x,.33,z);dummy.scale.set(1,.7,1);dummy.updateMatrix();heads.setMatrixAt(u,dummy.matrix);heads.setColorAt(u,shade.setHex(c));u++}}
  heads.count=stems.count=u;[heads,stems].forEach(m=>{m.frustumCulled=false;if(lv)m.userData.lv=lv;scene.add(m)})}
-for(const[I,max,cols] of [[FOREST,2300,[0x6faa3a,0x8cc04e,0xa6cc58]],[PEAK,1000,[0x8fb878,0xa8c98f,0x7aa36a]],[BEACH,300,[0xb8c070,0xa6b860,0xc8c888]],[MARKET,1300,[0x7cb446,0x9cc85a,0xb0d060]],[CORAL,260,[0xb8c070,0xa6b860,0xc8c888]]]){
+for(const[I,max,cols] of [[FOREST,2300,[0x3f8f3a,0x58a444,0x6cb84e]],[PEAK,1000,[0x8fb878,0xa8c98f,0x7aa36a]],[BEACH,300,[0xb8c070,0xa6b860,0xc8c888]],[MARKET,1300,[0xa8c83e,0xc2d85a,0xdcdc6a]],[CORAL,260,[0xb8c070,0xa6b860,0xc8c888]]]){
  const tufts=new T.InstancedMesh(blade,grassMat,max);let used=0;
  for(let i=0;i<2000&&used<max;i++){const[x,z]=spot(I,I===BEACH||I===CORAL?.75:.05,.97);if(!clear(x,z,.1))continue;
   for(let j=0;j<4&&used<max;j++){dummy.position.set(x+rnd()*.4-.2,0,z+rnd()*.4-.2);dummy.rotation.set(rnd()*.4-.2,rnd()*6,rnd()*.4-.2);dummy.scale.setScalar(.6+rnd()*.7);dummy.updateMatrix();
@@ -772,7 +772,7 @@ tufts.count=used;tufts.frustumCulled=false;if(I!==FOREST)tufts.userData.lv=I.lv;
  for(let i=0,n=0;n<7&&i<900;i++){const[x,z]=spot(I,.55,.9);if(!clear(x,z,1))continue;n++;tree(x,z,.6+rnd()*.5,rnd()<.5?'round':'pine')}
  for(let i=0;i<90;i++){const[x,z]=spot(I,.1,.95);if(!clear(x,z,.2))continue;
   if(i%6==0)add(new T.DodecahedronGeometry(.18+rnd()*.2,0),0x9a90a8,x,.12,z);else add(box(.14,.2,.14),i%2?0x5f9a35:[0xd9b8ff,0xffffff,0xff9fc8][i%3],x,.1,z,scene,false)}
- const tufts=new T.InstancedMesh(blade,grassMat,900);let used=0;const cols=[0x7cb446,0x9cc85a,0xa8d070];
+ const tufts=new T.InstancedMesh(blade,grassMat,900);let used=0;const cols=[0x4fc79a,0x6fdcae,0x92eac0];
  for(let i=0;i<2000&&used<900;i++){const[x,z]=spot(I,.05,.97);if(!clear(x,z,.1))continue;
   for(let j=0;j<4&&used<900;j++){dummy.position.set(x+rnd()*.4-.2,0,z+rnd()*.4-.2);dummy.rotation.set(rnd()*.4-.2,rnd()*6,rnd()*.4-.2);dummy.scale.setScalar(.6+rnd()*.7);dummy.updateMatrix();tufts.setMatrixAt(used,dummy.matrix);tufts.setColorAt(used,shade.setHex(cols[j%3]));used++}}
  tufts.count=used;tufts.frustumCulled=false;scene.add(tufts);wildflowers(I);
@@ -1124,7 +1124,7 @@ function applyFit(){TOP=who.top||'sport';drawShirt('#'+new T.Color(hexOf(fit.shi
  const W=fit.hair==='wig';if(W){hairObj=makeItem('wig',hexOf(fit.hairColor));head.add(hairObj)}
  if(fit.acc!=='none'){const P={hat:[0,W?.64:.5,0,W?1.04:.95,.1],bow:W?[.42,.47,.22,1,-.5]:[.33,.42,.18,1,-.5],glasses:[0,.01,.57,1,0],crown:[0,W?.67:.52,0,W?1.1:1,0],flower:W?[.4,.5,.3,1,-.3]:[.34,.43,.28,1,-.3]}[fit.acc];
   accObj=makeItem(fit.acc,hexOf(fit.accColor),{sp:.27,r:.13,arm:.45});accObj.position.set(P[0],P[1],P[2]);accObj.scale.setScalar(P[3]);accObj.rotation.z=P[4];head.add(accObj)}}
-function wear(k){heroKey=LOOKS[k]?k:'boy';who=LOOKS[heroKey];girl=who.face==='girl';FACE=who;HS=who.scale||1;hero.scale.setScalar(HS);fit=loadFit(heroKey);applyFit();faceKey='';setFace(1,1);showScore();try{localStorage.setItem('hero',heroKey)}catch(e){}}
+function wear(k){heroKey=LOOKS[k]?k:'boy';who=LOOKS[heroKey];girl=who.face==='girl';FACE=who;HS=(who.scale||1)*.76;hero.scale.setScalar(HS);fit=loadFit(heroKey);applyFit();faceKey='';setFace(1,1);showScore();try{localStorage.setItem('hero',heroKey)}catch(e){}}
 function showScore(){$('score').textContent=`${EL().icon} ${who.name} · Lv.${level} ☀️ ${SAVE.sun}${level<LEVELS.length?' / '+LEVELS[level][0]:''} · 💎 ${gems}`}
 /* 自動走路的路線:繞過水池和大東西,不會直接走到水面上 */
 function route(a,b){const free=(x,z)=>{const e=Math.min(Math.hypot(x-a[0],z-a[1]),Math.hypot(x-b[0],z-b[1]))<1.2;return(e?islandAt(x,z,.6)&&!inWater(x,z,.15):walkable(x,z)&&!inWater(x,z,.45))&&!solid.some(([sx,sz,r,l])=>U(l)&&r>=.3&&Math.hypot(x-sx,z-sz)<r+.3)},
@@ -1139,8 +1139,8 @@ const routeLen=(a,P)=>P.reduce((s,q,i)=>s+Math.hypot(q[0]-(i?P[i-1][0]:a[0]),q[1
 function walkable(x,z){
  if(inHome)return homeWalk(x,z);
  const B=bridgeAt(x,z);if(B&&B.fixed)return true;
- const I=islandAt(x,z,.6);if(!I||!U(I.lv))return false;
- return !inWater(x,z,.2)&&!solid.some(([a,b,r,l])=>U(l)&&Math.hypot(x-a,z-b)<r+.3)}
+ const I=islandAt(x,z,.45);if(!I||!U(I.lv))return false;
+ return !inWater(x,z,.1)&&!solid.some(([a,b,r,l])=>U(l)&&Math.hypot(x-a,z-b)<r+.15)}
 
 /* 操控 */
 const keys={},joy={x:0,y:0,id:null};
@@ -1860,9 +1860,13 @@ animal('frog',1,-6,1.5,2.5);animal('rabbit',2,27.5,9,3.2);animal('fox',3,-3,-.5,
 EXTRA.forEach(d=>(d.animals||[]).forEach(([k,dx,dz,r=2.5])=>{if(ARTV[k])animal(k,d.lv,d.x+dx,d.z+dz,r,!r)}));
 {const a=animal('snowman',4,SM.x,SM.z,0,true);a.g.add(snowman);snowman.userData.card=a.c.card}
 /* 主角不能走進樹冠裡(被葉子擋住);已經在裡面時可以往外走 */
-const heroTree=(x0,z0,x,z)=>!TREES.some(([tx,tz,r,l])=>{if(!U(l))return false;const R=r*.8+.3,d=Math.hypot(x-tx,z-tz);return d<R&&d<Math.hypot(x0-tx,z0-tz)});
+const heroTree=(x0,z0,x,z)=>!TREES.some(([tx,tz,r,l])=>{if(!U(l))return false;const R=r*.7+.2,d=Math.hypot(x-tx,z-tz);return d<R&&d<Math.hypot(x0-tx,z0-tz)});
 /* 主角不能穿過小動物;已經靠太近時只能往外走,不會卡住 */
 const heroOK=(x0,z0,x,z)=>heroTree(x0,z0,x,z)&&!animals.some(a=>{if(!a.g.visible)return false;const p=a.g.position,r=.45+a.c.w*.42,d=Math.hypot(x-p.x,z-p.z);return d<r&&d<Math.hypot(x0-p.x,z0-p.z)});
+const heroPush=(x0,z0,x,z)=>{for(let k=0;k<3;k++){
+ for(const[tx,tz,r,l]of TREES){if(!U(l))continue;const R=r*.7+.2,d=Math.hypot(x-tx,z-tz);if(d<R&&d<Math.hypot(x0-tx,z0-tz)+1e-6&&d>1e-4){x=tx+(x-tx)/d*R;z=tz+(z-tz)/d*R}}
+ for(const a of animals){if(!a.g.visible)continue;const p=a.g.position,R=.4+a.c.w*.38,d=Math.hypot(x-p.x,z-p.z);if(d<R&&d<Math.hypot(x0-p.x,z0-p.z)+1e-6&&d>1e-4){x=p.x+(x-p.x)/d*R;z=p.z+(z-p.z)/d*R}}}
+ return[x,z]};
 const AVOID=[[SPOT.water[0]-1.2,SPOT.water[1],1.3],[SPOT.water[0]+1.2,SPOT.water[1],1.3]];
 const aOK=(a,x,z)=>walkable(x,z)&&!TREES.some(([tx,tz,r,l])=>U(l)&&Math.hypot(x-tx,z-tz)<r+a.c.w*.45)
  &&!solid.some(([sx,sz,r,l])=>r>=.3&&U(l)&&Math.hypot(x-sx,z-sz)<r+a.c.w*.5)
@@ -2450,8 +2454,9 @@ function frame(now){
  else if(l>.1){if(overview){overview=false;label();$('hint').hidden=true}
   if(l>1){ix/=l;iy/=l}
   const dx=ix*Math.cos(yaw)+iy*Math.sin(yaw),dz=-ix*Math.sin(yaw)+iy*Math.cos(yaw),p=hero.position;
-  if(walkable(p.x+dx*7*dt,p.z)&&heroOK(p.x,p.z,p.x+dx*7*dt,p.z))p.x+=dx*7*dt;
-  if(walkable(p.x,p.z+dz*7*dt)&&heroOK(p.x,p.z,p.x,p.z+dz*7*dt))p.z+=dz*7*dt;
+  /* 撞到樹或小動物時沿著邊緣滑過去,不會卡住;先試直走,再試只走一個方向 */
+  const nx=p.x+dx*7*dt,nz=p.z+dz*7*dt;
+  for(const[cx,cz]of[[nx,nz],[nx,p.z],[p.x,nz]]){const[qx,qz]=heroPush(p.x,p.z,cx,cz);if(walkable(qx,qz)){p.x=qx;p.z=qz;break}}
   hero.rotation.y=Math.atan2(dx,dz);walk+=dt*11}else walk=0;
  {const p=hero.position,B=bridgeAt(p.x,p.z);let y=B?.23:0;
   if(B&&B.hops){const s=(p.x-B.A.x)*B.d.x+(p.z-B.A.z)*B.d.z,H=B.hops,N=H.length-1;y=0;
