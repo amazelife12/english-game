@@ -1970,10 +1970,10 @@ const isleLabels=ISL.map(I=>{const c=document.createElement('canvas');c.width=51
  const rr=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()};
  rr(6,6,500,148,34);g.fillStyle='rgba(255,248,228,.96)';g.fill();g.lineWidth=10;g.strokeStyle='#'+(I.lip||0x9a6436).toString(16).padStart(6,'0');g.stroke();
  g.fillStyle='#33261a';g.textAlign='center';g.textBaseline='middle';g.font='800 70px sans-serif';g.fillText(I.name,256,64);
- g.fillStyle='#7a5a3a';g.font='700 38px sans-serif';g.fillText(ISLE_EN[I.key]||'',256,124);t.needsUpdate=true;sp.position.set(I.x,3+I.R*.35,I.z-I.R*.15);scene.add(sp);return{I,sp}});
+ g.fillStyle='#7a5a3a';g.font='700 38px sans-serif';g.fillText(ISLE_EN[I.key]||'',256,124);t.needsUpdate=true;const fr=['forest','market','beach'].includes(I.key);sp.position.set(I.x,fr?1.5:5+I.R*.55,fr?I.z+I.R*.95:I.z-I.R*.8);scene.add(sp);return{I,sp}});
 function updateIsleLabels(){const on=overview&&!quest&&!inHome&&!dressing;
  isleLabels.forEach(({I,sp})=>{const v=on&&owned(I.key);sp.visible=v;if(!v)return;
-  const w=Math.min(innerWidth*.2,230),d=camera.position.distanceTo(look),k=2*d*Math.tan(camera.fov*Math.PI/360)/innerHeight;sp.scale.set(w*k,w*k*160/512,1)})}
+  const w=Math.min(innerWidth*.115,135),d=camera.position.distanceTo(look),k=2*d*Math.tan(camera.fov*Math.PI/360)/innerHeight;sp.scale.set(w*k,w*k*160/512,1)})}
 /* 我的家門口的樹移開,圓圈才走得到 */
 for(let q=TREES.length-1;q>=0;q--){const tr=TREES[q];if(Math.hypot(tr[0]-HOME_DOOR.x,tr[1]-HOME_DOOR.z)<tr[2]+2.2){if(tr[4])scene.remove(tr[4]);TREES.splice(q,1)}}
 /* ========== 我的家:室內房間、家具、擺放 ========== */
