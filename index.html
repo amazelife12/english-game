@@ -2499,7 +2499,7 @@ function frame(now){
  const sky=(overview&&!quest?FOREST:curIsland).sky;skyNow[0].lerp(skyTo[0].set(sky[0]),1-Math.exp(-dt*2));skyNow[1].lerp(skyTo[1].set(sky[1]),1-Math.exp(-dt*2));
  envTick(dt,t);const SK=envSky(skyNow[0],skyNow[1]),bg=`linear-gradient(#${SK[0].getHexString()},#${SK[1].getHexString()})`;if(bg!==skyCss){skyCss=bg;document.body.style.background=bg}
  /* 島外固定視角:從高處斜斜往下看,樹和房子比較不會擋住主角 */
- if(!inHome&&!quest&&!dressing){yaw=0;zoom=1;pitch=overview?.65:.42}
+ if(!inHome&&!quest&&!dressing){yaw=0;zoom=1;pitch=overview?.65:.22}
  /* 告示牌只在走到圈圈附近才出現,畫面比較乾淨 */
  for(const sp of SIGNS){const q=sp.position,d=Math.hypot(hero.position.x-q.x,hero.position.z-q.z),o=overview||inHome?0:d<5?1:d<6.5?(6.5-d)/1.5:0;sp.material.opacity+=(o-sp.material.opacity)*.25}
  let dist,p=dressing?.18:pitch;
